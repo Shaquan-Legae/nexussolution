@@ -1,5 +1,7 @@
 import NX from './scroll';
 
+// A function that motion.js calls: a file that only runs, and exports nothing, is dropped by builds that remove unused code, such as Lovable's.
+export default function start() {
 const { calm, clamp, mix, soft, part, $, $$, pin, pass, pinAt } = NX;
 const root = document.documentElement, wide = matchMedia('(min-width:901px)'), out = t => 1 - (1 - t) ** 4;
 
@@ -302,4 +304,14 @@ if (!calm) {
   locks.forEach(([img, text, logo]) => pass(img.parentNode, p => { if (fit.matches) return; const o = 1 - slam(p, .04, .34); img.style.transform = `translateX(${o * 26}vw)`; text.style.transform = `translateX(${-o * 26}vw)`; logo.style.transform = `scale(${1 + part(o, 0, .5) * .25})`; logo.style.opacity = 1 - part(o, .15, .5); }));
 }
 }
+/* ---------------- The menu underlines the part of the page in view ---------------- */
+const spots = { services: '/services', work: '/work', contractors: '/contractor-growth-engine', process: '', about: '/about', contact: '' };   // the empty ones have no menu item
+let spot;
+const spy = () => {
+  const now = Object.keys(spots).findLast(id => $('#' + id).getBoundingClientRect().top <= innerHeight / 2); if (now === spot) return; spot = now;
+  $$('.top nav a, .menu li a').forEach(a => a.getAttribute('href') === spots[now] ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+};
+spy(); addEventListener('scroll', spy, { passive: true });
+
 root.classList.add('up');
+}
