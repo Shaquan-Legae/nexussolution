@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import Motion from '../components/motion';
-import { Contact, Footer, Header, MoreClients, Result, Shot, Values } from '../components/parts';
+import { Contact, Footer, Header, MoreClients, Name, Result, Shot, Values } from '../components/parts';
 import { clients, head, services, steps, team } from '../content';
 
 export const Route = createFileRoute('/')({
@@ -53,7 +53,7 @@ function Home() {
 
 <Values />
 
-<section className="team"><div className="hd"><h2>The people behind the systems</h2></div><ul className="cred">{team.map(([name, role]) => <li key={name}><b>{name}</b><p>{role}</p></li>)}</ul></section>
+<section className="team"><div className="hd"><h2>The people behind the systems</h2></div><ul className="cred">{team.map(([name, role]) => <li key={name}><Name>{name}</Name><p>{role}</p></li>)}</ul></section>
 
 <Contact />
 </main>

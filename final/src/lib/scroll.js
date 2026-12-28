@@ -8,32 +8,32 @@ export default (() => {
   const part = (p, a, b) => soft(clamp((p - a) / (b - a)));   // 0 to 1 while p crosses a..b
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-  /* One loop drives everything tied to the scroll. It follows with a short lag and stops once all have settled. */
+  /* One loop drives everything tied to the scroll. It follows like a soft spring, so a step of the wheel or a flick never starts or stops it with a jolt. */
   const acts = [];
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, wide = innerWidth;
   const goal = a => a.pinned
     ? clamp((scrollY - a.top) / a.len)
     : clamp((scrollY + innerHeight - a.top) / a.len);
   const measure = () => acts.forEach(a => {
     const r = a.el.getBoundingClientRect();
     a.top = r.top + scrollY;
-    a.len = Math.max(1, a.pinned ? r.height - innerHeight : r.height + innerHeight);
+    a.len = Math.max(1, r.height + (a.pinned ? -$('.pin', a.el).offsetHeight : innerHeight));   // the panel keeps its height when a phone hides its address bar, the window does not
   });
   const frame = now => {
-    const k = last ? Math.min(4, (now - last) / 16.7) : 1; raf = 0;   // after a rest the first step is a normal one, not a jump
+    const t = last ? Math.min(.066, (now - last) / 1000) : .0167, e = Math.exp(-15 * t); raf = 0;   // after a rest the first step is a normal one, not a jump
     let busy = false;
     for (const a of acts) {
-      const d = goal(a) - a.p;
-      if (a.fresh || Math.abs(d) * a.len < .5) { if (a.fresh || d) { a.p += d; a.fresh = false; a.draw(a.p); } }
-      else { a.p += d * (1 - Math.pow(1 - .14, k)); a.draw(a.p); busy = true; }
+      const to = goal(a), d = a.p - to;
+      if (a.fresh || Math.abs(d) * a.len < .5 && Math.abs(a.v) * a.len < 15) { a.v = 0; if (a.fresh || d) { a.p = to; a.fresh = false; a.draw(a.p); } }
+      else { const c = a.v + 15 * d; a.p = clamp(to + (d + c * t) * e); a.v = (a.v - 15 * c * t) * e; a.draw(a.p); busy = true; }
     }
     last = busy ? now : 0;
     if (busy) kick();
   };
   const kick = () => { if (!raf) { raf = requestAnimationFrame(frame); } };
-  const add = (el, draw, pinned) => { acts.push({ el, draw, pinned, p: 0, fresh: true }); measure(); kick(); };
+  const add = (el, draw, pinned) => { acts.push({ el, draw, pinned, p: 0, v: 0, fresh: true }); measure(); kick(); };
   addEventListener('scroll', kick, { passive: true });
-  new ResizeObserver(() => { measure(); acts.forEach(a => a.fresh = true); kick(); }).observe(document.body);
+  new ResizeObserver(() => { measure(); if (wide !== innerWidth) { wide = innerWidth; acts.forEach(a => a.fresh = true); } kick(); }).observe(document.body);
 
   /* pin(el, draw): el is tall with a sticky child, p runs 0 to 1 while it is stuck.
      pass(el, draw): p runs 0 to 1 while el crosses the window. */
@@ -59,12 +59,12 @@ export default (() => {
   /* Menu: the header links move into a dialog on small screens. */
   const nav = $('.top nav');
   if (nav) {
-    const open = Object.assign(document.createElement('button'), { className: 'mb', type: 'button', textContent: 'Menu' });
+    const open = $('.top .mb');
     const menu = Object.assign(document.createElement('dialog'), { className: 'menu', innerHTML: '<form method="dialog"><button class="mb">Close</button></form>' });
     menu.setAttribute('aria-label', 'Menu');
     menu.append($('ul', nav).cloneNode(true), $('.top > .btn').cloneNode(true));
-    nav.after(open); document.body.append(menu); root.classList.add('has-menu');
-    open.onclick = () => menu.showModal();
+    document.body.append(menu);
+    open.onclick = () => menu.showModal(); root.classList.add('menu-ready');
     menu.onclick = e => e.target.closest('a') && menu.close();
   }
 

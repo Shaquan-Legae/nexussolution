@@ -24,20 +24,20 @@ let order = [0, 1, 2], hot = -1, chosen = -1, rideP = 0, driveP = 0, boost = 0, 
 
 // Fits both places to the window: what has to be readable decides how near the car stops.
 const fit = () => {
-  const w = innerWidth, h = vh(), big = wide.matches, tall = TOP - EYE;
+  const w = innerWidth, h = vh(), big = wide.matches; W.s = big ? 1 : .76; W.J = big ? 0 : -13; W.U = big ? 0 : 90; const tall = TOP * W.s - EYE;   // on a phone the screens are smaller and stand on the left verge, and the roads run on past them
   W.Z = big ? 58 : 100; W.A0 = W.A = (big ? 26 : 15) * RAD; W.A1 = (big ? 38 : 17.5) * RAD;
   const under = ask.offsetTop + ask.offsetHeight + (big ? 26 : 18), floor = big ? h * (h < 800 ? .84 : .79) : $('.btn', head).offsetTop - 70;
   const k0 = Math.min(Math.max(60, floor - under) / tall, big ? w / 92 : w * .63 / BW);   // the side signs stand nearest, so they set the scale
   W.z0 = Math.min(-4, W.Z * Math.cos(W.A) - 4.6 * Math.sin(W.A) - F * h / k0); W.H0 = 1 - Math.min(floor, under + tall * k0 + 8) / h;
-  const px = big ? Math.min(w * .56, (h - 215) / (tall + 1.6) * BW) : w - 2 * parseFloat(getComputedStyle(head).paddingLeft), k1 = px / BW, y1 = big ? 98 + (h - 215 - (tall + 1.6) * k1) * .5 : 78;
-  W.r = W.Z - F * h / k1; W.H1 = 1 - (y1 + tall * k1) / h; W.V1 = big ? (w / 2 - parseFloat(getComputedStyle(head).paddingLeft) - px / 2) / h : 0;
+  const px = big ? Math.min(w * .56, (h - 215) / (tall + 1.6) * BW) : w * .64, k1 = px / BW / W.s, y1 = big ? 98 + (h - 215 - (tall + 1.6) * k1) * .5 : 78;
+  W.r = W.Z - F * h / k1; W.H1 = 1 - (y1 + tall * k1) / h; W.V1 = big ? (w / 2 - parseFloat(getComputedStyle(head).paddingLeft) - px / 2) / h : (parseFloat(getComputedStyle(head).paddingLeft) + px / 2 - w / 2 - W.J * k1) / h;
   ride.style.setProperty('--st', y1 + tall * k1 + 26 + 'px');
   const sy = big ? 134 : 168, ks = Math.min((big ? w * .47 : w - 40) / SW, (h * .84 - sy) / (S0 + SH - EYE)), sp = ks * SW;
   W.d = F * h / ks + .8; W.Hs = 1 - Math.min(h * .84, sy + (S0 + SH - EYE) * ks) / h; W.Vs = big ? Math.min(.16, (w / 2 - sp / 2 - 60) / h) : 0;
 };
 
 const FRAG = `precision highp float;
-uniform vec2 R,Y; uniform vec3 C,N; uniform float H,V,L,G,T,A,Z,M,B,K,D; uniform sampler2D s0,s1,s2; out vec4 O;
+uniform vec2 R,Y; uniform vec3 C,N; uniform float H,V,L,G,T,A,Z,M,B,K,D,J,I,U; uniform sampler2D s0,s1,s2; out vec4 O;
 const float F=${F},W=5.55;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -58,16 +58,16 @@ void main(){
     float lod=mix(5.2,2.6,wet);
     ${[0, 1, 2].map(k => `{vec2 m=vec2(sin(${TURN[k]}.*A),cos(A)),q=vec2(m.y,-m.x);float dn=dot(d.xz,m);vec3 av=vec3(${[[.92, .82, .55], [.32, .45, .36], [.42, .42, .72]][k]});
       if(dn>.05&&N[${k}]>.003){
-        float u=(Z-dot(C.xz,m))/dn; vec2 Q=vec2(dot(C.xz+u*d.xz,q),C.y+u*d.y);
+        float u=(Z-dot(C.xz,m))/dn; vec2 Q=vec2(dot(C.xz+u*d.xz,q)-J,C.y+u*d.y)/I;
         air+=av*N[${k}]*.13*exp(-.22*length(max(abs(Q-vec2(0.,${B0 + BH / 2}))-vec2(${BW / 2},${BH / 2}),0.)));
-        if(z>0.){float v=(Z-dot(g,m))/dn;vec2 E=vec2(dot(g+v*d.xz,q)/${BW}.+.5,(-d.y*v-${B0}.)/${BH});E.y+=rip*(.35+E.y);E.x+=rip*.05;
+        if(z>0.){float v=(Z-dot(g,m))/dn;vec2 E=vec2((dot(g+v*d.xz,q)-J)/I/${BW}.+.5,(-d.y*v/I-${B0}.)/${BH});E.y+=rip*(.35+E.y);E.x+=rip*.05;
           mir+=pic(s${k},E,lod,vec2(.03+z*.0008,.05+z*.0035))*N[${k}]*step(0.,v);
-          float s=dot(g,m),l=dot(g,q);spill+=av*N[${k}]*exp(-max(0.,Z-3.-s)/11.)*exp(-l*l/330.)*step(s,Z+6.);}
+          float s=dot(g,m),l=dot(g,q)-J;spill+=av*N[${k}]*exp(-max(0.,Z-3.-s)/11.)*exp(-l*l/330.)*step(s,Z+6.);}
       }}`).join('\n')}
     c+=air;
     if(z>0.){
       float ca=cos(A),sa=sin(A); vec2 a=g,b=vec2(g.x*ca+g.y*sa,g.y*ca-g.x*sa),e=vec2(g.x*ca-g.y*sa,g.y*ca+g.x*sa);
-      float da=abs(a.x)-W,db=max(abs(b.x)-W,-b.y),de=max(abs(e.x)-W,-e.y),far=max(max(a.y,b.y),e.y)-Z+5.;
+      float da=abs(a.x)-W,db=max(abs(b.x)-W,-b.y),de=max(abs(e.x)-W,-e.y),far=max(max(a.y,b.y),e.y)-Z+5.-U;
       float sd=max(join(da,join(db,de)),far),road=1.-smoothstep(.35,.6+px,sd);
       float gr=mix(n(g*8.)*.45+n(g*27.)*.55,.5,clamp(z/30.,0.,1.)),beam=(exp(-z*.036)-.8*exp(-z*.42))*exp(-pow(X/(2.6+z*.17),2.));
       vec3 t=c+L*beam*(.10+.13*gr)*mix(.38,1.,road)+spill*(.16+.12*gr);
@@ -79,7 +79,7 @@ void main(){
       t=mix(t,vec3(.95),clamp(pt*retro*(.75+.25*gr),0.,1.));
       vec2 bow=vec2(sin(T),cos(T)-1.),P,tg;float u=g.y;                 // the route: straight on, then into the chosen road
       for(int i=0;i<3;i++){float r=sqrt(u*u+40.);P=vec2(0.,u)+bow*(u+r)*.5;tg=normalize(vec2(0.,1.)+bow*(1.+u/r)*.5);u+=dot(g-P,tg);}
-      float lat=dot(g-P,vec2(tg.y,-tg.x)),run=(1.-smoothstep(G-3.,G,u-C.z))*step(u,Z-5.);vec3 grn=vec3(.29,.87,.50);
+      float lat=dot(g-P,vec2(tg.y,-tg.x)),run=(1.-smoothstep(G-3.,G,u-C.z))*step(u,Z-5.+U);vec3 grn=vec3(.29,.87,.50);
       t=mix(t,grn*(.86+.24*gr),line(lat,0.,.085,px)*smoothstep(1.6,5.,z)*run*exp(-z*.003))+grn*exp(-abs(lat)*1.5/(1.+z*.03))*exp(-z*.018)*.08*run;
       c=mix(c,t,mix(K,1.,smoothstep(-.05,-.006,y))*mix(1.,smoothstep(-.86,-.4,x),D));
     }
@@ -100,7 +100,7 @@ async function build() {
   const T = THREE, r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(devicePixelRatio, wide.matches ? 1.5 : 2)); r.toneMapping = T.NeutralToneMapping;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .3, 260), u = {};
-  for (const k of 'HVLGTAZMBKD') u[k] = { value: 1 }; u.R = { value: new T.Vector2() }; u.Y = { value: new T.Vector2(0, 1) }; u.C = { value: new T.Vector3() }; u.N = { value: new T.Vector3() };
+  for (const k of 'HVLGTAZMBKDJIU') u[k] = { value: 1 }; u.R = { value: new T.Vector2() }; u.Y = { value: new T.Vector2(0, 1) }; u.C = { value: new T.Vector3() }; u.N = { value: new T.Vector3() };
   await Promise.all([document.fonts.load('400 90px Arimo'), document.fonts.load('700 60px "Noto Sans Mono"'), document.fonts.load('500 60px Inter')]);
   const pics = await Promise.all(['build', 'automate', 'grow'].map(async s => { const i = new Image(); i.src = `/assets/final-${s}.jpg`; await i.decode(); const t = new T.Texture(i); t.colorSpace = T.SRGBColorSpace; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t; }));
   pics.forEach((t, k) => u['s' + k] = { value: t });
@@ -160,9 +160,9 @@ async function build() {
     P.fill(0); P[0] = 2 * F * k; P[8] = -2 * v.V * k; P[5] = 2 * F; P[9] = 1 - 2 * v.H; P[10] = -(farz + near) / (farz - near); P[11] = -1; P[14] = -2 * farz * near / (farz - near); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.position.set(v.M ? 0 : v.x, EYE, v.M ? 0 : -v.z); cam.rotation.y = -v.a;
     u.C.value.set(v.x, EYE, v.z); u.Y.value.set(Math.sin(v.a), Math.cos(v.a)); u.N.value.set(...S.on);
-    Object.assign(u.H, { value: v.H }); u.V.value = v.V; u.L.value = S.L; u.G.value = S.G; u.T.value = S.T; u.A.value = W.A; u.Z.value = W.Z; u.M.value = v.M; u.B.value = v.B; u.K.value = v.K; u.D.value = v.D || 0;
+    Object.assign(u.H, { value: v.H }); u.V.value = v.V; u.L.value = S.L; u.G.value = S.G; u.T.value = S.T; u.A.value = W.A; u.Z.value = W.Z; u.M.value = v.M; u.B.value = v.B; u.K.value = v.K; u.D.value = v.D || 0; u.J.value = W.J; u.I.value = W.s; u.U.value = W.U;
     fork.visible = !v.M; row.visible = !!v.M && v.row;
-    if (!v.M) screens.forEach(([g, m, n], i) => { const a = TURN[i] * W.A; g.position.set(Math.sin(a) * W.Z, 0, -Math.cos(a) * W.Z); g.rotation.y = -a; m.color.setScalar(S.on[i]); n.color.setScalar(clamp(S.L * (.35 + .65 * S.on[i]))); });
+    if (!v.M) screens.forEach(([g, m, n], i) => { const a = TURN[i] * W.A; g.position.set(Math.sin(a) * W.Z + Math.cos(a) * W.J, 0, Math.sin(a) * W.J - Math.cos(a) * W.Z); g.scale.setScalar(W.s); g.rotation.y = -a; m.color.setScalar(S.on[i]); n.color.setScalar(clamp(S.L * (.35 + .65 * S.on[i]))); });
     else signs.forEach(([g, m], j) => { const z = (j + 1) * STEP - v.z; g.visible = z > .5 && z < 150; g.position.set(v.B * z * z * .0022, 0, -z); m.color.setScalar(S.L * Math.exp(-Math.max(0, z - 10) * .017)); });
     const s = Math.sin(v.a), c = Math.cos(v.a), X = cam.position.x, Z = cam.position.z;
     lamps.forEach(([l, x]) => { l.position.set(X + x * c, .75, Z + x * s); l.target.position.set(X + s * 40, 3.4, Z - c * 40); l.intensity = 21 * S.L; });
@@ -216,9 +216,9 @@ function frame(ms) {
     [0, 1, 2].forEach(i => { const s = t - [330, 560, 760][i], lit = calm ? 1 : s < 0 ? 0 : s < 60 ? .55 : s < 115 ? .12 : clamp((s - 115) / 260) * (1 + .25 * Math.sin(Math.PI * clamp((s - 115) / 520))), want = p > .06 ? (i === stop ? 1 : .42) : lead < 0 ? 1 : i === lead ? 1 : .34, d = want - (S['w' + i] ?? 1); S['w' + i] = (S['w' + i] ?? 1) + d * (1 - Math.pow(.88, k)); if (Math.abs(d) > .003) busy = true; S.on[i] = lit * S['w' + i]; });
     world.draw(place(p));
   } else if (at === 1) {
-    const q = driveP * 5, i = clamp(Math.floor(q), 0, 4), f = q - i, rest = j => (j + 1) * STEP - W.d, z = mix(i ? rest(i - 1) : rest(0) - STEP * .75, rest(i) - 1.3, soft(clamp(f / .46))) + clamp((f - .46) / .54) * 1.3;
+    const q = driveP * 5, i = clamp(Math.floor(q), 0, 4), f = q - i, rest = j => (j + 1) * STEP - W.d, z = mix(i ? rest(i - 1) : rest(0) - STEP * .75, rest(i) - 1.3, soft(clamp(f / .72))) + part(f, .5, 1) * 1.3;
     world.draw({ M: 1, row: true, x: 0, z, a: 0, H: W.Hs, V: W.Vs, B: wide.matches ? .5 : .25, K: 1 });
-    const now = f > .1 || !i ? i : i - 1; if (now !== frame.now) { frame.now = now; $$('.stops button', drive).forEach((b, j) => { j === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('past', j < now); }); }
+    const now = f > .2 || !i ? i : i - 1; if (now !== frame.now) { frame.now = now; $$('.stops button', drive).forEach((b, j) => { j === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('past', j < now); }); }
   } else {
     if (boost && ms - boost < 2300) busy = true;
     world.draw({ M: 1, row: false, x: 0, z: 702 + (boost ? out(clamp((ms - boost) / 2200)) * 120 : 0), a: 0, H: wide.matches ? .21 : .15, V: wide.matches ? -.32 * innerWidth / vh() : 0, B: wide.matches ? .22 : 0, K: 1 });
@@ -246,14 +246,16 @@ plates.forEach(b => {
   };
 });
 $('.three .stops').append(...['Build', 'Automate', 'Grow'].map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => goTo(ride, REST[order.indexOf(k)] + .03, 1500); return b; }));
-$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + .6) / 5, 1300); return b; }));
+$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + .8) / 5, 1300); return b; }));
 addEventListener('sent', () => { boost = performance.now(); $('.call').classList.add('sent'); wake(); });
 
 /* ---------------- Start: the page first, then the scene ---------------- */
 const load = src => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
 const plain = e => { $('.three').prepend($('#services')); if (e) console.warn('No 3D here, showing the plain page.', e); root.classList.remove('go', 'on-road'); cv.remove(); };
 if (!root.classList.contains('go')) plain(); else {
-  fit(); addEventListener('resize', () => { fit(); wake(); }); document.fonts.ready.then(() => { fit(); wake(); });
+  // The screen height is fixed in pixels until the window really changes: a phone's address bar only changes the height.
+  let lw = 0; const lock = () => { if (lw === innerWidth && matchMedia('(pointer:coarse)').matches) return; lw = innerWidth; root.style.removeProperty('--h'); root.style.setProperty('--h', view.clientHeight + 'px'); };
+  lock(); fit(); addEventListener('resize', () => { lock(); fit(); wake(); }); document.fonts.ready.then(() => { fit(); wake(); });
   addEventListener('scroll', wake, { passive: true });
   const gone = [...$$('h1,.big,.btn', head), ask], topBtn = $('.top > .btn');
   pin(ride, p => { rideP = p; const g = part(p, .03, .13), v = p > .14 ? 'hidden' : ''; for (const e of gone) { e.style.opacity = 1 - g; e.style.visibility = v; } topBtn.style.opacity = g; topBtn.style.visibility = g ? '' : 'hidden'; showStop(p); wake(); });
@@ -266,8 +268,10 @@ if (!root.classList.contains('go')) plain(); else {
 /* ---------------- Lanes and story route, redrawn for each window size ---------------- */
 const merge = $('.merge'), mSvg = $('svg', merge), tripEl = $('.trip'), tSvg = $('svg', tripEl); let flow = [], tp, tl = 1, ys = [], tripP = calm ? 1 : 0;
 const GAP = 212;   // one dash every GAP along a lane; four lanes fit between them like cars that merge in turn
+let drawn = '';
 function plot() {
-  const w = merge.clientWidth, h = merge.clientHeight, big = wide.matches; mSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const w = merge.clientWidth, h = merge.clientHeight, big = wide.matches, now = [w, h, tripEl.clientWidth, tripEl.clientHeight, big].join(); if (now === drawn) return; drawn = now;   // an address bar that slides away resizes the window, but not these
+  mSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const ln = [0, 1, 2, 3].map(i => big
     ? `M-40 ${h * (.125 + i * .25)}H${w * .3}C${w * .47} ${h * (.125 + i * .25)} ${w * .45} ${h / 2} ${w * .62} ${h / 2}`
     : `M${w * (.14 + i * .24)} 58V${h * .28}C${w * (.14 + i * .24)} ${h * .48} ${w / 2} ${h * .44} ${w / 2} ${h * .64}`), tail = big ? `H${w + 40}` : `V${h + 40}`;

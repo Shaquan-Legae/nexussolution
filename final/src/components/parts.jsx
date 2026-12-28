@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { email, nav, steps } from '../content';
 import Motion from './motion';
 
@@ -6,7 +7,7 @@ const Logo = () => <a className="logo" href="/"><svg viewBox="0 0 182 182" aria-
 // page: the menu item this page belongs to
 export const Header = ({ page }) => <><a className="skip" href="#main">Skip to content</a>
 <header className="top"><Logo />
-<nav aria-label="Main"><ul>{nav.map(([href, name]) => <li key={href}><a href={href} aria-current={page === href ? 'page' : undefined}>{name}</a></li>)}</ul></nav>
+<nav aria-label="Main"><ul>{nav.map(([href, name]) => <li key={href}><a href={href} aria-current={page === href ? 'page' : undefined}>{name}</a></li>)}</ul></nav><button className="mb" type="button">Menu</button>
 <a className="btn" href="/contact">Book a discovery call</a></header></>;
 
 export const Footer = () => <footer><div className="ft"><div><Logo /><p>Mbombela, Mpumalanga<br />South Africa</p></div>
@@ -37,6 +38,12 @@ export const Contact = ({ title: Title = 'h2' }) => <section className="end clea
 /* Parts of the inner pages */
 
 export const Bill = ({ service: s, eager }) => <figure className="bill"><span className="nm" aria-hidden="true">{s.name}</span><img src={`/assets/${s.image}`} alt={s.alt} width="1600" height="800" loading={eager ? undefined : 'lazy'} /><div className="feet" aria-hidden="true"><i /><i /><i /><i /></div></figure>;
+
+// Each letter pours out on its own: --i is its place in the name, --t the same from 0 to 1. Screen readers get the whole name.
+export const Name = ({ children: name }) => {
+  let i = 0;
+  return <b><span className="vh">{name}</span><span aria-hidden="true">{name.split(' ').map((word, k) => <Fragment key={k}>{k > 0 && ' '}<span className="wd">{[...word].map(c => { const n = i++; return <i key={n} style={{ '--i': n + k, '--t': +(n / name.length).toFixed(2) }}>{c}</i>; })}</span></Fragment>)}</span></b>;
+};
 
 export const Cases = ({ of }) => <ul className="cases">{of.map(c => <li key={c.slug}><a href={`/work/${c.slug}`}><div className="panel" style={{ '--c': c.colour }}><Shot client={c} /></div><div className="cap"><h3>{c.name}</h3><p>{c.text}</p><div className="top1"><Result of={c.results[0]} /></div></div></a></li>)}</ul>;
 
