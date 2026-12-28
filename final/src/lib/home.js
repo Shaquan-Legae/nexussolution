@@ -34,9 +34,10 @@ const fit = () => {
   ride.style.setProperty('--st', y1 + tall * k1 + 26 + 'px');
   const sy = big ? 134 : 168, ks = Math.min((big ? w * .47 : w - 40) / SW, (h * .84 - sy) / (S0 + SH - EYE)), sp = ks * SW;
   W.d = F * h / ks + .8; W.Hs = 1 - Math.min(h * .84, sy + (S0 + SH - EYE) * ks) / h; W.Vs = big ? Math.min(.16, (w / 2 - sp / 2 - 60) / h) : 0;
-  // The form sign: on a phone its feet stand on the right verge as on a wide screen, 16 px below the horizon, and the road passes just to the left of them.
-  const ft = $('.feet', end).getBoundingClientRect();
-  W.He = big ? .21 : (end.getBoundingClientRect().bottom - ft.bottom + 16) / h; W.Ve = big ? -.32 * w / h : (Math.max(24, ft.left - 26 - 16 * 5.55 / EYE) - w / 2) / h;
+  // The form sign stands on the right verge, so the road is seen from its right-hand side and its edge line passes left of both feet.
+  // On a phone the view is also higher, or the lanes would run off the narrow screen. The feet are 40 px below the horizon there.
+  const ft = $('.feet', end).getBoundingClientRect(); W.Xe = big ? 1.8 : 4.9; W.Ye = big ? EYE : 4;
+  W.He = big ? .21 : (end.getBoundingClientRect().bottom - ft.bottom + 40) / h; W.Ve = big ? -.32 * w / h : (Math.max(40, ft.left - 24 - 40 * (5.55 - W.Xe) / W.Ye) - w / 2) / h;
 };
 
 const FRAG = `precision highp float;
@@ -87,7 +88,7 @@ void main(){
       c=mix(c,t,mix(K,1.,smoothstep(-.05,-.006,y))*mix(1.,smoothstep(-.86,-.4,x),D));
     }
   }else if(z>0.){                                                     // the long road
-    X-=B*z*z*.0022;float s=z+C.z,gr=mix(mix(n(vec2(X*8.,s*2.)),n(vec2(X*31.,s*8.)),.55),.5,clamp(z/26.,0.,1.));
+    X+=C.x-B*z*z*.0022;float s=z+C.z,gr=mix(mix(n(vec2(X*8.,s*2.)),n(vec2(X*31.,s*8.)),.55),.5,clamp(z/26.,0.,1.));
     float beam=(exp(-z*.036)-.8*exp(-z*.42))*exp(-pow(X/(2.6+z*.17),2.)),road=1.-smoothstep(5.9,6.1+px,abs(X));
     vec3 t=c+L*beam*(.10+.13*gr)*mix(.38,1.,road);
     float retro=L*exp(-z*.012)*(.3+.7*exp(-pow(X/(5.+z*.22),2.))),q=fract(s/9.);
@@ -101,7 +102,7 @@ void main(){
 
 async function build() {
   const T = THREE, r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio, wide.matches ? 1.5 : 2)); r.toneMapping = T.NeutralToneMapping;
+  r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.toneMapping = T.NeutralToneMapping;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .3, 260), u = {};
   for (const k of 'HVLGTAZMBKDJIU') u[k] = { value: 1 }; u.R = { value: new T.Vector2() }; u.Y = { value: new T.Vector2(0, 1) }; u.C = { value: new T.Vector3() }; u.N = { value: new T.Vector3() };
   await Promise.all([document.fonts.load('400 90px Arimo'), document.fonts.load('700 60px "Noto Sans Mono"'), document.fonts.load('500 60px Inter')]);
@@ -155,14 +156,17 @@ async function build() {
   const lamps = [-.7, .7].map(x => { const l = new T.SpotLight('#fff', 1, 0, 1, 1, .6); scene.add(l, l.target); return [l, x]; });
   scene.add(new T.HemisphereLight('#9a9aa2', '#1c1c1e', .5));
 
-  let was = ''; const size = () => { const now = innerWidth + 'x' + vh(); if (now === was) return; was = now; r.setSize(innerWidth, vh(), false); u.R.value.set(cv.width, cv.height); };
+  let was = ''; const size = () => { const now = innerWidth + 'x' + vh(); if (now === was) return; was = now; r.setSize(innerWidth, vh(), false); same = ''; u.R.value.set(cv.width, cv.height); };
   const P = cam.projectionMatrix.elements, near = .3, farz = 260;
   // v: x, z, a (heading), H (horizon), V (sideways shift), M, B, K
+  let same = '';
   const draw = v => {
+    // A road that stands still is not drawn again: on a phone every new picture competes with the scroll.
+    const now = [...Object.values(v), S.L, S.G, S.T, ...S.on, W.A, W.Z, W.s, W.J, cv.width, cv.height, innerWidth].join(); if (now === same) return; same = now;
     const k = vh() / innerWidth;
     P.fill(0); P[0] = 2 * F * k; P[8] = -2 * v.V * k; P[5] = 2 * F; P[9] = 1 - 2 * v.H; P[10] = -(farz + near) / (farz - near); P[11] = -1; P[14] = -2 * farz * near / (farz - near); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.position.set(v.M ? 0 : v.x, EYE, v.M ? 0 : -v.z); cam.rotation.y = -v.a;
-    u.C.value.set(v.x, EYE, v.z); u.Y.value.set(Math.sin(v.a), Math.cos(v.a)); u.N.value.set(...S.on);
+    u.C.value.set(v.x, v.y ?? EYE, v.z); u.Y.value.set(Math.sin(v.a), Math.cos(v.a)); u.N.value.set(...S.on);
     Object.assign(u.H, { value: v.H }); u.V.value = v.V; u.L.value = S.L; u.G.value = S.G; u.T.value = S.T; u.A.value = W.A; u.Z.value = W.Z; u.M.value = v.M; u.B.value = v.B; u.K.value = v.K; u.D.value = v.D || 0; u.J.value = W.J; u.I.value = W.s; u.U.value = W.U;
     fork.visible = !v.M; row.visible = !!v.M && v.row;
     if (!v.M) screens.forEach(([g, m, n], i) => { const a = TURN[i] * W.A; g.position.set(Math.sin(a) * W.Z + Math.cos(a) * W.J, 0, Math.sin(a) * W.J - Math.cos(a) * W.Z); g.scale.setScalar(W.s); g.rotation.y = -a; m.color.setScalar(S.on[i]); n.color.setScalar(clamp(S.L * (.35 + .65 * S.on[i]))); });
@@ -183,10 +187,6 @@ async function build() {
  *   .40 .56  first service       .66 .78  second       .88 1  third
  */
 const DRIVE = [.05, .4], REST = [.41, .665, .885], PAN = [[.56, .66], [.78, .88]];
-/* On a phone the road does not follow the finger. It has fixed stops, and the scroll only picks the stop it glides to. */
-const HALT = [[.7, .95], [.4, .72], [.1, .5], [0, 0]], glide = () => wide.matches ? 15 : 4.5;
-const rideStop = p => wide.matches ? p : HALT.find(([from]) => p >= from)[1], driveStop = p => wide.matches ? p : (Math.min(4, Math.floor(p * 5)) + .9) / 5;
-const spotOf = i => wide.matches ? REST[i] + .03 : [.25, .55, .85][i];   // how far to scroll for each service
 const angle = k => TURN[k] * W.A;
 const place = p => {                                                 // where the car is and how it looks
   W.A = mix(W.A0, W.A1, part(part(p, ...DRIVE), .1, .92));
@@ -214,13 +214,13 @@ function frame(ms) {
   root.classList.toggle('on-road', ra.bottom > H * .85);   // the header stays solid where signs pass behind it
   cv.style.visibility = at < 3 ? 'visible' : 'hidden'; if (at > 2) return;
   const home = [view, $('.pin', drive), end][at]; if (cv.parentNode !== home) home.prepend(cv);
-  let busy = t < 2700, near = (key, to, f) => { const d = to - S[key]; S[key] += d * (1 - Math.pow(f, k)); if (Math.abs(d) > .0015) busy = true; };
+  let busy = t < 2700, near = (key, to, f) => { const d = to - S[key]; if (Math.abs(d) > .0015) { S[key] += d * (1 - Math.pow(f, k)); busy = true; } else S[key] = to; };
   S.L = calm ? 1 : clamp(t / 90) * .55 + .45 * out(clamp((t - 190) / 700));
   if (at === 0) {
     const p = rideP, stop = p < DRIVE[1] ? order[0] : p < .61 ? order[0] : p < .83 ? order[1] : order[2], lead = hot >= 0 ? hot : chosen >= 0 || wide.matches ? chosen : 0;   // a phone is too narrow for three screens, so it looks at the first one
     S.G = calm ? 90 : out(clamp((t - 650) / 1500)) * 90; S.roll = calm ? 0 : (1 - out(clamp(t / 1900))) * 9;
     if (p < PAN[0][0]) near('T', angle(p > .02 ? order[0] : lead >= 0 ? lead : 0), .86); near('look', p < .3 && lead >= 0 ? TURN[lead] * W.A * (wide.matches ? .16 : .85) : 0, .9);
-    [0, 1, 2].forEach(i => { const s = t - [330, 560, 760][i], lit = calm ? 1 : s < 0 ? 0 : s < 60 ? .55 : s < 115 ? .12 : clamp((s - 115) / 260) * (1 + .25 * Math.sin(Math.PI * clamp((s - 115) / 520))), want = p > .06 ? (i === stop ? 1 : .42) : lead < 0 ? 1 : i === lead ? 1 : .34, d = want - (S['w' + i] ?? 1); S['w' + i] = (S['w' + i] ?? 1) + d * (1 - Math.pow(.88, k)); if (Math.abs(d) > .003) busy = true; S.on[i] = lit * S['w' + i]; });
+    [0, 1, 2].forEach(i => { const s = t - [330, 560, 760][i], lit = calm ? 1 : s < 0 ? 0 : s < 60 ? .55 : s < 115 ? .12 : clamp((s - 115) / 260) * (1 + .25 * Math.sin(Math.PI * clamp((s - 115) / 520))), want = p > .06 ? (i === stop ? 1 : .42) : lead < 0 ? 1 : i === lead ? 1 : .34, d = want - (S['w' + i] ?? 1); if (Math.abs(d) > .003) { S['w' + i] = (S['w' + i] ?? 1) + d * (1 - Math.pow(.88, k)); busy = true; } else S['w' + i] = want; S.on[i] = lit * S['w' + i]; });
     world.draw(place(p));
   } else if (at === 1) {
     const q = driveP * 5, i = clamp(Math.floor(q), 0, 4), f = q - i, rest = j => (j + 1) * STEP - W.d, z = mix(i ? rest(i - 1) : rest(0) - STEP * .75, rest(i) - 1.3, soft(clamp(f / .72))) + part(f, .5, 1) * 1.3;
@@ -228,7 +228,7 @@ function frame(ms) {
     const now = f > .2 || !i ? i : i - 1; if (now !== frame.now) { frame.now = now; $$('.stops button', drive).forEach((b, j) => { j === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('past', j < now); }); }
   } else {
     if (boost && ms - boost < 2300) busy = true;
-    world.draw({ M: 1, row: false, x: 0, z: 702 + (boost ? out(clamp((ms - boost) / 2200)) * 120 : 0), a: 0, H: W.He, V: W.Ve, B: wide.matches ? .22 : .12, K: 1 });
+    world.draw({ M: 1, row: false, x: W.Xe, y: W.Ye, z: 702 + (boost ? out(clamp((ms - boost) / 2200)) * 120 : 0), a: 0, H: W.He, V: W.Ve, B: wide.matches ? .22 : 0, K: 1 });
   }
   if (busy) { prev = ms; wake(); }
 }
@@ -249,11 +249,11 @@ plates.forEach(b => {
   b.onclick = () => {
     chosen = k; order = k === 2 ? [2, 1, 0] : [k, ...[0, 1, 2].filter(x => x !== k)]; shown = -2; plates.forEach(x => x.setAttribute('aria-pressed', x === b)); $('#f-need').value = need;
     if (!root.classList.contains('go')) return stopsEl[k].scrollIntoView(), stopsEl[k].focus({ preventScroll: true });
-    goTo(ride, spotOf(0), wide.matches ? 2300 : 900, () => stopsEl[k].focus({ preventScroll: true }));
+    goTo(ride, REST[0] + .03, 2300, () => stopsEl[k].focus({ preventScroll: true }));
   };
 });
-$('.three .stops').append(...['Build', 'Automate', 'Grow'].map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => goTo(ride, spotOf(order.indexOf(k)), 1500); return b; }));
-$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + (wide.matches ? .8 : .5)) / 5, 1300); return b; }));
+$('.three .stops').append(...['Build', 'Automate', 'Grow'].map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => goTo(ride, REST[order.indexOf(k)] + .03, 1500); return b; }));
+$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + .8) / 5, 1300); return b; }));
 addEventListener('sent', () => { boost = performance.now(); $('.call').classList.add('sent'); wake(); });
 
 /* ---------------- Start: the page first, then the scene ---------------- */
@@ -262,11 +262,12 @@ const plain = e => { $('.three').prepend($('#services')); if (e) console.warn('N
 if (!root.classList.contains('go')) plain(); else {
   // The screen height is fixed in pixels until the window really changes: a phone's address bar only changes the height.
   let lw = 0; const lock = () => { if (lw === innerWidth && matchMedia('(pointer:coarse)').matches) return; lw = innerWidth; root.style.removeProperty('--h'); root.style.setProperty('--h', view.clientHeight + 'px'); };
-  lock(); fit(); addEventListener('resize', () => { lock(); fit(); wake(); }); document.fonts.ready.then(() => { fit(); wake(); });
+  const resized = () => { lock(); fit(); wake(); };
+  lock(); fit(); addEventListener('resize', resized); wide.addEventListener('change', resized); document.fonts.ready.then(resized);   // Safari can report the new layout after the resize
   addEventListener('scroll', wake, { passive: true });
   const gone = [...$$('h1,.big,.btn', head), ask], topBtn = $('.top > .btn');
-  pin(ride, p => { rideP = p; const g = part(p, .03, .13), v = p > .14 ? 'hidden' : ''; for (const e of gone) { e.style.opacity = 1 - g; e.style.visibility = v; } topBtn.style.opacity = g; topBtn.style.visibility = g ? '' : 'hidden'; showStop(p); wake(); }, rideStop, glide);
-  pin(drive, p => { driveP = p; wake(); }, driveStop, glide);
+  pin(ride, p => { rideP = p; const g = part(p, .03, .13), v = p > .14 ? 'hidden' : ''; for (const e of gone) { e.style.opacity = 1 - g; e.style.visibility = v; } topBtn.style.opacity = g; topBtn.style.visibility = g ? '' : 'hidden'; showStop(p); wake(); });
+  pin(drive, p => { driveP = p; wake(); });
   requestAnimationFrame(() => requestAnimationFrame(async () => {
     try { await load('/vendor/three-0.187.0.js'); world = await build(); born = performance.now(); wake(); } catch (e) { plain(e); }
   }));

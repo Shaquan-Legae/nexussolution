@@ -10,9 +10,9 @@ export const Header = ({ page }) => <><a className="skip" href="#main">Skip to c
 <nav aria-label="Main"><ul>{nav.map(([href, name]) => <li key={href}><a href={href} aria-current={page === href ? 'page' : undefined}>{name}</a></li>)}</ul></nav><button className="mb" type="button">Menu</button>
 <a className="btn" href="/contact">Book a discovery call</a></header></>;
 
-export const Footer = () => <footer><div className="ft"><div><Logo /><p>Mbombela, Mpumalanga<br />South Africa</p></div>
-<nav aria-label="Footer"><h2>Explore</h2><ul>{nav.map(([href, name]) => <li key={href}><a href={href}>{name}</a></li>)}<li><a href="/contact">Contact</a></li></ul></nav>
-<div><h2>Email us</h2><ul><li><a href={`mailto:${email}`}>{email}</a></li></ul></div></div>
+export const Footer = () => <footer><div className="ft"><div><Logo /><p>Mbombela, Mpumalanga, South Africa</p></div>
+<nav aria-label="Footer"><h2>Explore</h2><ul className="fl">{nav.map(([href, name]) => <li key={href}><a href={href}>{name}</a></li>)}<li><a href="/contact">Contact</a></li>
+<li className="em"><a href={`mailto:${email}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM3.5 7l8.5 6 8.5-6" /></svg>Email us</a></li></ul></nav></div>
 <div className="fb"><p>© 2026 Nexus Solution</p><span><a href="/privacy">Privacy</a><a href="#top">Back to top</a></span></div></footer>;
 
 export const Tick = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>;

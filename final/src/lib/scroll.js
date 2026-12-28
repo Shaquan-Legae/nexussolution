@@ -12,7 +12,7 @@ export default (() => {
   const acts = [];
   let raf = 0, last = 0, wide = innerWidth;
   const goal = a => a.pinned
-    ? a.stop(clamp((scrollY - a.top) / a.len))
+    ? clamp((scrollY - a.top) / a.len)
     : clamp((scrollY + innerHeight - a.top) / a.len);
   const measure = () => acts.forEach(a => {
     const r = a.el.getBoundingClientRect();
@@ -20,25 +20,24 @@ export default (() => {
     a.len = Math.max(1, r.height + (a.pinned ? -$('.pin', a.el).offsetHeight : innerHeight));   // the panel keeps its height when a phone hides its address bar, the window does not
   });
   const frame = now => {
-    const t = last ? Math.min(.066, (now - last) / 1000) : .0167; raf = 0;   // after a rest the first step is a normal one, not a jump
+    const t = last ? Math.min(.066, (now - last) / 1000) : .0167, e = Math.exp(-15 * t); raf = 0;   // after a rest the first step is a normal one, not a jump
     let busy = false;
     for (const a of acts) {
       const to = goal(a), d = a.p - to;
       if (a.fresh || Math.abs(d) * a.len < .5 && Math.abs(a.v) * a.len < 15) { a.v = 0; if (a.fresh || d) { a.p = to; a.fresh = false; a.draw(a.p); } }
-      else { const w = a.rate(), e = Math.exp(-w * t), c = a.v + w * d; a.p = clamp(to + (d + c * t) * e); a.v = (a.v - w * c * t) * e; a.draw(a.p); busy = true; }
+      else { const c = a.v + 15 * d; a.p = clamp(to + (d + c * t) * e); a.v = (a.v - 15 * c * t) * e; a.draw(a.p); busy = true; }
     }
     last = busy ? now : 0;
     if (busy) kick();
   };
   const kick = () => { if (!raf) { raf = requestAnimationFrame(frame); } };
-  const add = (el, draw, pinned, stop = p => p, rate = () => 15) => { acts.push({ el, draw, pinned, stop, rate, p: 0, v: 0, fresh: true }); measure(); kick(); };
+  const add = (el, draw, pinned) => { acts.push({ el, draw, pinned, p: 0, v: 0, fresh: true }); measure(); kick(); };
   addEventListener('scroll', kick, { passive: true });
   new ResizeObserver(() => { measure(); if (wide !== innerWidth) { wide = innerWidth; acts.forEach(a => a.fresh = true); } kick(); }).observe(document.body);
 
   /* pin(el, draw): el is tall with a sticky child, p runs 0 to 1 while it is stuck.
-     stop(p) can round p to fixed stops, and rate() says how fast it glides there.
      pass(el, draw): p runs 0 to 1 while el crosses the window. */
-  const pin = (el, draw, stop, rate) => add(el, draw, true, stop, rate), pass = (el, draw) => add(el, draw, false);
+  const pin = (el, draw) => add(el, draw, true), pass = (el, draw) => add(el, draw, false);
   const pinAt = (el, p) => { const r = el.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + p * (r.height - innerHeight), behavior: calm ? 'auto' : 'smooth' }); };
 
   // Runs fn once, when el is well inside the window.

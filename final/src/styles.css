@@ -298,8 +298,12 @@ section{background:var(--k)}footer{z-index:2}
 .last{--fh:clamp(4.5rem,calc(var(--h)*0.14),8.5rem);padding-bottom:3.4rem}
 .last .sg{padding:clamp(1.7rem,3vw,2.7rem);transition:background-color .5s,box-shadow .5s}
 .last .sg.sent{background:var(--g);box-shadow:inset 0 0 0 4px var(--g),inset 0 0 0 6px var(--k)}
+/* On the road the sign is turned to the driver: the side at the verge stands nearer and shows its steel edge.
+   The turn is around the horizon, so its lines run to the same point as the road. It never moves, so it cannot shake. */
+.go .last{--deep:1100px;--turn:-20deg;--sky:4.6rem;transform-origin:50% calc(100% - var(--sky));transform:perspective(var(--deep)) rotateY(var(--turn))}
+.go .last .sg{--b:4px;--edge:1px 0 #a9a9af,2px 0 #a0a0a6,3px 0 #97979d,4px 0 #8d8d93,5px 0 #838389,6px 0 #79797f,7px 0 #6f6f75,8px 0 #65656b,9px 0 #5b5b60;box-shadow:inset 0 0 0 var(--b) var(--s),inset 0 0 0 calc(var(--b) + 2px) var(--k),var(--edge)}
 /* Fields: one line underneath, nothing else. It thickens while the field is in use. */
-.last .sg{--s:var(--w);--line:#6b6b75;--thick:0px;gap:1.6rem}.last .sg.sent{--s:var(--g);--line:#111}
+.last .sg{--s:var(--w);--line:#6b6b75;--thick:0px;gap:1.1rem}.last .sg.sent{--s:var(--g);--line:#111}
 .sg .fd{gap:.1rem}.sg .fd label{font-size:.9375rem;color:#4a4a4f}.sg.sent .fd label{color:#111}
 .sg .fd input,.sg .fd select{appearance:none;min-height:3rem;padding:.4rem 0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;color:#111;caret-color:#111;color-scheme:light;font-size:1.3125rem;line-height:1.4;box-shadow:inset 0 calc(var(--thick)*-1) var(--line)}
 .sg .fd select{padding-right:2rem;text-overflow:ellipsis;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right center/1.4rem no-repeat}
@@ -338,9 +342,9 @@ section{background:var(--k)}footer{z-index:2}
   .cred li{grid-template-columns:1fr;gap:.1rem;padding:.6rem 0}.cred p{order:0;text-align:left;justify-self:start}
   .end{grid-template-columns:1fr;gap:2.2rem}.who{margin-top:1.8rem}
   /* The form sign is smaller and stands to the right of the road, as on a wide screen. Its fields stay at 16px or more, or an iPhone zooms in. */
-  .go .last{justify-self:end;width:min(100%,max(80%,17rem),30rem);padding-bottom:8rem}.go .last .sg{padding:1.4rem 1.2rem;gap:1.2rem}.go .last .feet{width:56%}
-  .go .ride{height:calc(var(--h)*4.4)}.go #services{top:calc(var(--h)*.8);height:calc(var(--h)*3.6)}
-  .go .last .sg :is(input,select){font-size:max(16px,1.07rem)}.go .last .sg select{padding-right:1.5rem;background-size:1.2rem}
+  .go .last{--deep:640px;--turn:-21deg;--sky:10.7rem;margin-top:1.8rem;--fh:calc(var(--h)*.1);justify-self:end;width:min(100%,max(86%,17.5rem),30rem);padding-bottom:8rem}.go .last .feet{width:56%}
+  .go .last .sg{--b:3px;padding:1.1rem 1.2rem 1rem;gap:.6rem}.go .last .fd label{line-height:1.3}.go .last .btn{min-height:44px;margin-top:.5rem}.go .last .fine{line-height:1.3}.go .last .fine a{padding:0}
+  .go .last .sg :is(input,select){min-height:44px;padding-block:.2rem;font-size:max(16px,1.07rem)}.go .last .sg select{padding-right:1.5rem;background-size:1.2rem}
 }
 /* Every name stays on one line, so all its letters share one neck. */
 @media(max-width:400px){.cred b{font-size:min(1.7rem,6.7vw);white-space:nowrap}}
@@ -353,13 +357,19 @@ section{background:var(--k)}footer{z-index:2}
 
 /* Footer */
 footer{display:block;padding:clamp(3rem,5vw,4.5rem) var(--pad) 1.4rem}
-.ft{display:grid;grid-template-columns:2fr 1fr auto;gap:2.5rem clamp(2rem,4vw,4rem)}
+.ft{display:grid;grid-template-columns:2fr auto;gap:2.5rem clamp(2rem,4vw,4rem)}
 footer h2{font:600 1rem/1.4 Inter,"Inter stand-in",sans-serif;letter-spacing:0;margin-bottom:.6rem}
-footer p{font-size:1rem;max-width:18rem}.ft .logo+p{margin-top:.5rem}
-.ft li a{text-decoration:none;color:#d6d6d8;padding:.45rem 0;overflow-wrap:anywhere}footer a:hover{color:var(--w);text-decoration:underline}
+footer p{font-size:1rem;max-width:18rem}.ft .logo+p{margin-top:.5rem;font-size:.75rem;font-style:italic;max-width:none;white-space:nowrap}.fb p{font-size:.8125rem;white-space:nowrap}
+.ft li a{text-decoration:none;color:#d6d6d8;padding:.45rem 0;overflow-wrap:anywhere}
+/* Under Contact: an envelope and "Email us", which opens the mail app. */
+.em a{display:inline-flex;align-items:center;gap:.5em}.em svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}footer a:hover{color:var(--w);text-decoration:underline}
 .fb{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:clamp(2.5rem,4vw,3.5rem);padding-top:1rem;border-top:1px solid #323232}
-@media(max-width:900px){.ft{grid-template-columns:1fr 1fr}.ft>:first-child{grid-column:1/-1}}
-@media(max-width:560px){.ft{grid-template-columns:1fr;gap:2rem}}
+/* On a phone the links stand in two columns: About, Contact and the email on the right. The footer text is a size smaller. */
+@media(max-width:900px){
+  .ft{grid-template-columns:1fr;gap:2rem}.ft>:first-child{text-align:center}.fl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:clamp(2rem,9vw,4rem)}
+  footer p,.ft li a,.fb{font-size:.875rem}footer h2{font-size:.9375rem}
+  .go .last .note,.go .last .fine{font-size:.8125rem}
+}
 
 /* Small additions to the home page and form */
 .more{width:fit-content;pointer-events:auto;font-weight:600;padding:.6rem 0;text-decoration-color:var(--g);text-decoration-thickness:2px}
