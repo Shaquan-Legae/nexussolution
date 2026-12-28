@@ -337,6 +337,10 @@ section{background:var(--k)}footer{z-index:2}
   .steps li:nth-child(2){margin-left:1.4rem!important}.steps li:nth-child(3){margin-left:2.8rem!important}
   .cred li{grid-template-columns:1fr;gap:.1rem;padding:.6rem 0}.cred p{order:0;text-align:left;justify-self:start}
   .end{grid-template-columns:1fr;gap:2.2rem}.who{margin-top:1.8rem}
+  /* The form sign is smaller and stands to the right of the road, as on a wide screen. Its fields stay at 16px or more, or an iPhone zooms in. */
+  .go .last{justify-self:end;width:min(100%,max(80%,17rem),30rem);padding-bottom:8rem}.go .last .sg{padding:1.4rem 1.2rem;gap:1.2rem}.go .last .feet{width:56%}
+  .go .ride{height:calc(var(--h)*4.4)}.go #services{top:calc(var(--h)*.8);height:calc(var(--h)*3.6)}
+  .go .last .sg :is(input,select){font-size:max(16px,1.07rem)}.go .last .sg select{padding-right:1.5rem;background-size:1.2rem}
 }
 /* Every name stays on one line, so all its letters share one neck. */
 @media(max-width:400px){.cred b{font-size:min(1.7rem,6.7vw);white-space:nowrap}}

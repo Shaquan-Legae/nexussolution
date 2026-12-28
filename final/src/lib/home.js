@@ -34,6 +34,9 @@ const fit = () => {
   ride.style.setProperty('--st', y1 + tall * k1 + 26 + 'px');
   const sy = big ? 134 : 168, ks = Math.min((big ? w * .47 : w - 40) / SW, (h * .84 - sy) / (S0 + SH - EYE)), sp = ks * SW;
   W.d = F * h / ks + .8; W.Hs = 1 - Math.min(h * .84, sy + (S0 + SH - EYE) * ks) / h; W.Vs = big ? Math.min(.16, (w / 2 - sp / 2 - 60) / h) : 0;
+  // The form sign: on a phone its feet stand on the right verge as on a wide screen, 16 px below the horizon, and the road passes just to the left of them.
+  const ft = $('.feet', end).getBoundingClientRect();
+  W.He = big ? .21 : (end.getBoundingClientRect().bottom - ft.bottom + 16) / h; W.Ve = big ? -.32 * w / h : (Math.max(24, ft.left - 26 - 16 * 5.55 / EYE) - w / 2) / h;
 };
 
 const FRAG = `precision highp float;
@@ -180,6 +183,10 @@ async function build() {
  *   .40 .56  first service       .66 .78  second       .88 1  third
  */
 const DRIVE = [.05, .4], REST = [.41, .665, .885], PAN = [[.56, .66], [.78, .88]];
+/* On a phone the road does not follow the finger. It has fixed stops, and the scroll only picks the stop it glides to. */
+const HALT = [[.7, .95], [.4, .72], [.1, .5], [0, 0]], glide = () => wide.matches ? 15 : 4.5;
+const rideStop = p => wide.matches ? p : HALT.find(([from]) => p >= from)[1], driveStop = p => wide.matches ? p : (Math.min(4, Math.floor(p * 5)) + .9) / 5;
+const spotOf = i => wide.matches ? REST[i] + .03 : [.25, .55, .85][i];   // how far to scroll for each service
 const angle = k => TURN[k] * W.A;
 const place = p => {                                                 // where the car is and how it looks
   W.A = mix(W.A0, W.A1, part(part(p, ...DRIVE), .1, .92));
@@ -221,7 +228,7 @@ function frame(ms) {
     const now = f > .2 || !i ? i : i - 1; if (now !== frame.now) { frame.now = now; $$('.stops button', drive).forEach((b, j) => { j === now ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('past', j < now); }); }
   } else {
     if (boost && ms - boost < 2300) busy = true;
-    world.draw({ M: 1, row: false, x: 0, z: 702 + (boost ? out(clamp((ms - boost) / 2200)) * 120 : 0), a: 0, H: wide.matches ? .21 : .15, V: wide.matches ? -.32 * innerWidth / vh() : 0, B: wide.matches ? .22 : 0, K: 1 });
+    world.draw({ M: 1, row: false, x: 0, z: 702 + (boost ? out(clamp((ms - boost) / 2200)) * 120 : 0), a: 0, H: W.He, V: W.Ve, B: wide.matches ? .22 : .12, K: 1 });
   }
   if (busy) { prev = ms; wake(); }
 }
@@ -242,11 +249,11 @@ plates.forEach(b => {
   b.onclick = () => {
     chosen = k; order = k === 2 ? [2, 1, 0] : [k, ...[0, 1, 2].filter(x => x !== k)]; shown = -2; plates.forEach(x => x.setAttribute('aria-pressed', x === b)); $('#f-need').value = need;
     if (!root.classList.contains('go')) return stopsEl[k].scrollIntoView(), stopsEl[k].focus({ preventScroll: true });
-    goTo(ride, REST[0] + .03, 2300, () => stopsEl[k].focus({ preventScroll: true }));
+    goTo(ride, spotOf(0), wide.matches ? 2300 : 900, () => stopsEl[k].focus({ preventScroll: true }));
   };
 });
-$('.three .stops').append(...['Build', 'Automate', 'Grow'].map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => goTo(ride, REST[order.indexOf(k)] + .03, 1500); return b; }));
-$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + .8) / 5, 1300); return b; }));
+$('.three .stops').append(...['Build', 'Automate', 'Grow'].map((n, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => goTo(ride, spotOf(order.indexOf(k)), 1500); return b; }));
+$('.stops', drive).append(...$$('h3', drive).map((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.onclick = () => goTo(drive, (i + (wide.matches ? .8 : .5)) / 5, 1300); return b; }));
 addEventListener('sent', () => { boost = performance.now(); $('.call').classList.add('sent'); wake(); });
 
 /* ---------------- Start: the page first, then the scene ---------------- */
@@ -258,8 +265,8 @@ if (!root.classList.contains('go')) plain(); else {
   lock(); fit(); addEventListener('resize', () => { lock(); fit(); wake(); }); document.fonts.ready.then(() => { fit(); wake(); });
   addEventListener('scroll', wake, { passive: true });
   const gone = [...$$('h1,.big,.btn', head), ask], topBtn = $('.top > .btn');
-  pin(ride, p => { rideP = p; const g = part(p, .03, .13), v = p > .14 ? 'hidden' : ''; for (const e of gone) { e.style.opacity = 1 - g; e.style.visibility = v; } topBtn.style.opacity = g; topBtn.style.visibility = g ? '' : 'hidden'; showStop(p); wake(); });
-  pin(drive, p => { driveP = p; wake(); });
+  pin(ride, p => { rideP = p; const g = part(p, .03, .13), v = p > .14 ? 'hidden' : ''; for (const e of gone) { e.style.opacity = 1 - g; e.style.visibility = v; } topBtn.style.opacity = g; topBtn.style.visibility = g ? '' : 'hidden'; showStop(p); wake(); }, rideStop, glide);
+  pin(drive, p => { driveP = p; wake(); }, driveStop, glide);
   requestAnimationFrame(() => requestAnimationFrame(async () => {
     try { await load('/vendor/three-0.187.0.js'); world = await build(); born = performance.now(); wake(); } catch (e) { plain(e); }
   }));
