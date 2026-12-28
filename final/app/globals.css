@@ -1,0 +1,345 @@
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2")}
+/* Arial at Inter's measurements stands in while the font loads, so no line moves. */
+@font-face{font-family:"Inter stand-in";font-weight:100 900;src:local("Arial"),local("Helvetica");size-adjust:107.4%;ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%}
+@font-face{font-family:Arimo;font-weight:400 700;font-display:swap;src:url(fonts/arimo-latin.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Mono";font-weight:100 900;font-display:swap;src:url(fonts/noto-sans-mono-latin.woff2) format("woff2")}
+
+/* Colours are sampled from the 2026 company profile. */
+:root{
+  color-scheme:dark;
+  --k:#111;--card:#1d1d1f;--tile:#2a2a2c;--glow:#383838;--ln:#353535;--dim:#7b7b84;--t:#a1a1a3;--w:#f5f5f5;--g:#4ade80;
+  --r:20px;--pad:clamp(1.5rem,5.2vw,5.5rem);--edge:clamp(5px,.7vw,10px);
+  --out:cubic-bezier(.16,1,.3,1);--io:cubic-bezier(.77,0,.175,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0}
+html{background:var(--k);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:none}
+body{margin:0;background:var(--k);color:var(--w);font:1.0625rem/1.6 Inter,"Inter stand-in",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+/* The light strip on the left edge of every profile page. */
+body::before{content:"";position:fixed;inset:0 auto 0 0;width:var(--edge);background:linear-gradient(#fdfdfd,#b3b2b7 25%,#6b6b75 50%,#444349 75%,#1c1c1e);z-index:30}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset,legend{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2,h3,.fig{font-family:Arimo,Helvetica,Arial,sans-serif;font-weight:400;line-height:1.06;letter-spacing:-.035em;text-wrap:balance;color:var(--w)}
+h1{font-size:clamp(2.75rem,1rem + 5vw,5.75rem)}
+h2{font-size:clamp(2.2rem,1.2rem + 3vw,3.75rem)}
+h3{font-weight:700;font-size:1.75rem;letter-spacing:-.01em;line-height:1.15}
+.fig{display:block;font-size:clamp(2rem,1.2rem + 2vw,3rem);line-height:1.05;font-variant-numeric:tabular-nums}
+p{text-wrap:pretty;max-width:62ch;color:var(--t)}
+.big{font-size:clamp(1.125rem,1rem + .4vw,1.3rem);line-height:1.55}
+.sub{color:var(--g);font-weight:600;font-size:1.125rem}
+img,svg,canvas{display:block}
+img{max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.22em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+::selection{background:var(--g);color:var(--k)}
+:focus-visible{outline:3px solid var(--w);outline-offset:4px;border-radius:4px}
+section{padding:clamp(5rem,7vw,6.75rem) var(--pad) clamp(3rem,5vw,4.5rem);position:relative}
+[tabindex="-1"]:focus{outline:0}
+.skip{position:fixed;left:-999px;z-index:50}
+.skip:focus{left:1.5rem;top:1rem;background:var(--w);color:var(--k);padding:.75rem 1rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Header */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;padding:1.35rem var(--pad)}
+.top::before{content:"";position:absolute;inset:0 0 -2rem;z-index:-1;pointer-events:none;background:linear-gradient(var(--k) 55%,#111c 74%,transparent)}
+.logo{display:inline-flex;align-items:center;gap:.7rem;font:700 1.3rem Arimo,Helvetica,sans-serif;letter-spacing:.02em;text-decoration:none;color:var(--w);min-height:2.75rem}
+.logo svg{width:2rem;height:2rem;fill:#fff}
+.sol{color:var(--g)}
+.top nav{margin-left:1.05rem}
+.top nav ul{display:flex;gap:clamp(1.3rem,2.6vw,2.6rem);white-space:nowrap}
+.top nav a{position:relative;display:block;padding:.6rem 0;text-decoration:none;color:#d6d6d8;transition:color .15s}
+.top nav a:hover,.top nav a[aria-current]{color:var(--w)}
+/* The profile's green square marks the section being read. */
+.top nav a::before{content:"";position:absolute;left:-1.05rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;background:var(--g);scale:0;transition:scale .3s var(--out)}
+.top nav a[aria-current]::before{scale:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3.25rem;padding:.7rem 1.7rem;font:600 1.0625rem Inter,"Inter stand-in",sans-serif;text-decoration:none;border:0;border-radius:99px;background:var(--g);color:var(--k);cursor:pointer;white-space:nowrap;transition:background-color .15s,scale .15s}
+.btn:hover{background:#fff}
+.btn:active{scale:.97}
+.btn:focus-visible{border-radius:99px}
+.btn.alt,.top .btn{background:var(--tile);color:var(--w)}
+.btn.alt:hover,.top .btn:hover{background:var(--g);color:var(--k)}
+.top .btn{min-height:2.9rem;padding-inline:1.4rem;font-size:1rem}
+.mb{display:none;min-height:2.75rem;padding:0 1.1rem;border-radius:99px;background:var(--tile);font-weight:600}
+.ar{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.2;flex:none}
+
+/* Menu on small screens */
+.menu{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:1.35rem var(--pad) 2rem;background:var(--k);color:var(--w);overflow:auto}
+.menu[open]{display:flex;flex-direction:column}
+.menu form{display:flex;justify-content:flex-end}
+.menu ul{margin:auto 0;display:grid;gap:.2rem}
+.menu li a{display:block;padding:.55rem 0;font:400 2.4rem/1.15 Arimo,Helvetica,sans-serif;letter-spacing:-.03em;text-decoration:none}
+.menu .btn{align-self:stretch}
+html:has(.menu[open]){overflow:hidden}
+
+/* Small parts used on several pages */
+/* The profile's soft grey light, low on the right. It fades before the section ends, so no edge shows. */
+.lit{background:radial-gradient(closest-side,#38383a,transparent 74%) calc(78% + 43.7rem) calc(100% + 6rem)/156rem min(64rem,128%) no-repeat,var(--k)!important}
+.hd{margin-bottom:clamp(2rem,4vw,3.5rem)}
+.pills{display:flex;flex-wrap:wrap;gap:.6rem}
+.pill{border:1.5px solid #55555a;border-radius:99px;padding:.5rem 1.05rem;font:700 .8125rem/1.3 "Noto Sans Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--w)}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(1.4rem,2.4vw,2.1rem)}
+.ic{width:4rem;height:4rem;border-radius:12px;background:var(--tile);display:grid;place-items:center}
+.ic svg,.i{width:1.8rem;height:1.8rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{background:var(--g);color:var(--k);font:700 .9375rem "Noto Sans Mono",monospace;border-radius:99px;width:3.2rem;height:2.2rem;display:grid;place-items:center;flex:none}
+.tile{width:3.4rem;height:3.4rem;border-radius:10px;background:var(--tile);color:var(--g);display:grid;place-items:center;font:700 1.15rem Arimo,Helvetica,sans-serif;flex:none}
+/* The other four clients, as plates like in the profile. */
+.also{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+.also li{display:grid;place-items:center;height:clamp(7rem,11vw,10rem);border-radius:12px;background:#f4f4f4}
+.also li:last-child{background:var(--card)}
+.also img{width:auto;max-width:66%;height:56%;object-fit:contain}
+.also li:last-child img{height:80%}
+
+/* Form */
+.call{display:grid;gap:1.15rem}
+.fd{display:grid;gap:.45rem}
+.fd label{font-weight:600;font-size:1rem}
+.fd input,.fd select{margin:0;font:inherit;min-height:3.25rem;padding:.6rem 1rem;border:1.5px solid #6b6b75;border-radius:12px;background:var(--card);color:inherit;width:100%;caret-color:var(--g);transition:border-color .15s}
+.fd input:hover,.fd select:hover{border-color:var(--t)}
+.fd :focus-visible{outline:2px solid var(--g);outline-offset:0;border-color:var(--g);border-radius:12px}
+.er{display:none;color:#ff9d93;font-size:1rem}
+.fd :user-invalid{border-color:#ff9d93}
+.fd :user-invalid~.er{display:block}
+.note{min-height:1.6em;color:var(--w)}
+
+footer{position:relative;display:flex;flex-wrap:wrap;gap:1rem 2.5rem;justify-content:space-between;align-items:center;padding:2rem var(--pad);border-top:1px solid #323232;color:var(--t);background:var(--k)}
+footer a{display:inline-block;padding:.5rem 0}
+
+@media(max-width:1100px){.top .btn{padding-inline:1.1rem}}
+/* Large monitors: everything grows together, so the page keeps its proportions. */
+@media(min-width:1680px) and (min-height:850px){html{font-size:clamp(100%,.95vw,150%)}}
+@media(max-width:900px){
+  .top{padding-block:.9rem}
+  .also{grid-template-columns:1fr 1fr;gap:.8rem}
+  .has-menu .top nav{display:none}
+  .has-menu .mb{display:inline-flex;align-items:center}
+  .has-menu .top>.btn{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  /* Transitions go off completely: a tiny duration would still show the old state for a frame. */
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+}
+
+/* ---------------- Home page ---------------- */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+:root{--steel:linear-gradient(90deg,#5b5b60,#97979d 42%,#3b3b3e)}
+/* The road sits inside the section on screen, so the browser scrolls both as one. Moving it by script made it shake. */
+#road{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;visibility:hidden}.end{isolation:isolate}.end>#road{position:absolute;z-index:-1;top:auto;height:100svh}
+main{position:relative;z-index:1;overflow-x:clip}
+section{background:var(--k)}footer{z-index:2}
+.clear{background:none}
+.top::before{transition:opacity .2s}.go.on-road .top::before{opacity:0}
+/* Road signs: a white board with the thin inner line real signs have. */
+.sg{background:var(--w);color:var(--k);border-radius:16px;box-shadow:inset 0 0 0 4px var(--w),inset 0 0 0 6px var(--k)}
+.sg p,.sg h3{color:inherit}
+.arw{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+/* Two steel feet, and the soft dark spot where each one meets the ground. */
+.feet{display:flex;justify-content:space-between;width:64%;margin:auto;height:var(--fh,3.6rem)}
+.feet i{position:relative;width:16px;background:var(--steel)}.feet i::after{content:"";position:absolute;left:50%;bottom:-.55rem;width:6.5rem;height:1.1rem;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#000c,#0000);z-index:-1}
+
+/* The junction */
+.ride{padding:0}
+.head{padding:clamp(5.8rem,12svh,7.4rem) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1.2rem clamp(2rem,5vw,5rem);align-items:end}
+.head h1{font-size:clamp(2.6rem,min(.7rem + 4.1vw,8.8svh),5rem)}
+.head .btn{margin-top:1.1rem}.head .big{font-size:1.125rem;line-height:1.5;color:#c4c4c8}
+.ask{padding:clamp(1.2rem,3.2svh,2.1rem) var(--pad) 0}
+.ask h2{font-size:1.5rem;letter-spacing:-.02em;margin-bottom:.8rem}
+.ask ul{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.ask button{display:flex;align-items:center;gap:.9rem;width:100%;height:100%;min-height:4.2rem;padding:.7rem 1.2rem;text-align:left;font:400 clamp(1.15rem,.55rem + .95vw,1.5rem)/1.12 Arimo,Helvetica,sans-serif;letter-spacing:-.025em;transition:background-color .15s,box-shadow .15s,scale .15s}
+/* The four signs hang from one steel truss across the road. */
+.ask ul{position:relative;padding-top:2.6rem}.ask ul::before{content:"";position:absolute;top:0;left:calc(-1*var(--pad));right:calc(-1*var(--pad));height:1.7rem;background:linear-gradient(#a6a6ac,#77777d) 0 0/100% 5px no-repeat,linear-gradient(#8a8a90,#5c5c62) 0 100%/100% 5px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='27'%3E%3Cpath d='M0 26 23 1 46 26' fill='none' stroke='%2372727a' stroke-width='3'/%3E%3C/svg%3E") 0 0/46px 100%}
+.ask li{position:relative}.ask li::before,.ask li::after{content:"";position:absolute;top:-1rem;left:18%;width:6px;height:1.1rem;background:linear-gradient(90deg,#8a8a90,#5c5c62)}.ask li::after{left:auto;right:18%}
+.ask span{text-wrap:balance}.ask .arw{width:1.9rem;height:1.9rem;flex:none}
+.ask button:hover,.ask button[aria-pressed=true]{background:var(--g);box-shadow:inset 0 0 0 4px var(--g),inset 0 0 0 6px var(--k)}.ask button:active{scale:.98}
+.ask button:focus-visible{border-radius:16px}
+.stop{padding:3.5rem var(--pad);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1rem clamp(2rem,5vw,5rem);align-content:center}
+.stop h2{font-size:clamp(2rem,1.1rem + 2.1vw,3.3rem)}.stop:focus{outline:0}
+.nm{display:block;width:fit-content;background:var(--w);color:var(--k);border-radius:10px;box-shadow:inset 0 0 0 2px var(--w),inset 0 0 0 4px var(--k);font-size:1.5rem;line-height:1;letter-spacing:-.03em;padding:.75rem 1.2rem;margin-bottom:1.2rem}
+.stop>p{color:#d0d0d4}.stop img{grid-area:1/2/span 4;border-radius:16px;align-self:center}
+.stops{display:none}
+.stops button{display:flex;align-items:center;gap:.8rem;min-height:2.75rem;color:#c4c4c8;transition:color .15s;font-weight:500}
+.stops button::before{content:"";width:.75rem;height:.75rem;background:#6a6a70;transition:background-color .2s}
+.stops button:hover,.stops [aria-current]{color:var(--w)}.stops .past::before,.stops [aria-current]::before{background:var(--g)}
+
+.go .ride{display:grid;height:540vh}
+.go .ride>.pin,.go .ride>.three{grid-area:1/1;position:sticky;top:0;height:100svh;overflow:hidden}
+.three{position:relative}html:not(.go) .three #services{position:absolute;inset:0;pointer-events:none}
+.go #services{position:absolute;left:0;width:1px;top:180vh;height:320vh}
+.go .three{pointer-events:none}
+.go .nm,.go .drive .sgs{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:0}
+.go .stop{position:absolute;left:var(--pad);top:7.6rem;bottom:8.5rem;width:min(27rem,31vw);padding:0;display:flex;flex-direction:column;justify-content:center;gap:1rem;visibility:hidden;opacity:0;transform:translateY(1.4rem);transition:opacity .2s,transform 0s .2s,visibility 0s .2s}
+.go .stop.on{visibility:visible;opacity:1;transform:none;transition:opacity .45s,transform .8s var(--out)}
+.go .stop img{display:none}
+.go .stops{display:flex;align-items:center;gap:1.9rem;position:absolute;left:var(--pad);bottom:2.2rem;z-index:3}
+.go .three .stops{pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.go .three .stops.in{opacity:1;visibility:visible;transition:opacity .3s}
+.three .stops span{color:#c4c4c8;margin-right:.6rem}
+
+/* Client work: the logo at page size */
+.work{overflow:clip}
+.work .pin{--gap:1.1rem;--mx:clamp(12rem,17vw,16rem);--my:clamp(8.5rem,10.6vw,10rem);--cols:minmax(0,1fr) var(--mx) minmax(0,2.05fr);position:relative}
+.work h2{position:absolute;left:0;top:0;max-width:5em}
+.lock{display:grid;gap:var(--gap);grid-template-columns:var(--cols);grid-template-rows:clamp(13rem,21vw,20rem) var(--my) auto}
+.lock+.lock{margin-top:clamp(2.5rem,5vw,4.5rem)}
+.L1{grid-area:1/2/3/4;--nx:calc(var(--mx) + var(--gap));--ny:calc(var(--my) + var(--gap));background:var(--c);position:relative;overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% 100%,var(--nx) 100%,var(--nx) calc(100% - var(--ny)),0 calc(100% - var(--ny)))}
+.L2{grid-area:2/1/4/3;--nx:calc(var(--mx) + var(--gap));--ny:calc(var(--my) + var(--gap));background:var(--card);display:flex;flex-direction:column;justify-content:space-between;gap:1.6rem;padding:clamp(1.3rem,2.2vw,2rem);
+  clip-path:polygon(0 0,calc(100% - var(--nx)) 0,calc(100% - var(--nx)) var(--ny),100% var(--ny),100% 100%,0 100%)}
+@supports(clip-path:shape(from 0 0,hline to 1px,arc to 2px 2px of 1px cw,close)){
+  .L1{--q:18px;clip-path:shape(from var(--q) 0,hline to calc(100% - var(--q)),arc to 100% var(--q) of var(--q) cw,vline to calc(100% - var(--q)),arc to calc(100% - var(--q)) 100% of var(--q) cw,hline to calc(var(--nx) + var(--q)),arc to var(--nx) calc(100% - var(--q)) of var(--q) cw,vline to calc(100% - var(--ny) + var(--q)),arc to calc(var(--nx) - var(--q)) calc(100% - var(--ny)) of var(--q) ccw,hline to var(--q),arc to 0 calc(100% - var(--ny) - var(--q)) of var(--q) cw,vline to var(--q),arc to var(--q) 0 of var(--q) cw,close)}
+  .L2{--q:18px;clip-path:shape(from var(--q) 0,hline to calc(100% - var(--nx) - var(--q)),arc to calc(100% - var(--nx)) var(--q) of var(--q) cw,vline to calc(var(--ny) - var(--q)),arc to calc(100% - var(--nx) + var(--q)) var(--ny) of var(--q) ccw,hline to calc(100% - var(--q)),arc to 100% calc(var(--ny) + var(--q)) of var(--q) cw,vline to calc(100% - var(--q)),arc to calc(100% - var(--q)) 100% of var(--q) cw,hline to var(--q),arc to 0 calc(100% - var(--q)) of var(--q) cw,vline to var(--q),arc to var(--q) 0 of var(--q) cw,close)}
+}
+/* The piece that fills the gap is the result. */
+.mid{grid-area:2/2/3/3;background:#f5f5f5;color:var(--k);border-radius:18px;display:flex;flex-direction:column;justify-content:center;gap:.35rem;padding:.9rem 1.2rem;font-weight:600;font-size:1rem;line-height:1.3}
+.mid .fig{color:inherit;font-size:clamp(2rem,1.2rem + 2.1vw,3.2rem)}.mid .i{width:2.4rem;height:2.4rem;stroke-width:2.4}
+.win{position:absolute;right:4.2%;top:50%;translate:0 -50%;width:66%;border-radius:12px;overflow:hidden;box-shadow:0 26px 60px -18px #000a}
+.win::before{content:"";display:block;height:1.35rem;background:radial-gradient(circle at .95rem 50%,#ff5f57 .22rem,transparent .24rem),radial-gradient(circle at 1.75rem 50%,#febc2e .22rem,transparent .24rem),radial-gradient(circle at 2.55rem 50%,#28c840 .22rem,transparent .24rem),#dcdcdf}
+.win img{width:100%}
+.win.ph{width:auto;height:88%;right:17%;border-radius:26px;border:5px solid #dfe5e0}.win.ph::before{display:none}.win.ph img{height:100%;width:auto}
+.L2 .say{width:calc(100% - var(--nx) - .6rem);min-height:calc(var(--my) - 1.4rem)}
+.L2 h3{margin-bottom:.5rem}.L2 p{font-size:1rem;line-height:1.5}
+.L2 ul{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.4rem}
+.L2 li{font-size:1rem;line-height:1.4;color:#c6c6c8}
+.L2 .fig{margin-bottom:.35rem}.L2 .i{width:2.2rem;height:2.6rem;color:var(--g);stroke-width:2;margin-bottom:.35rem}
+.pick{display:none}
+.go .L1,.go .L2,.go .mid{will-change:transform}
+/* With room for it, the scene stays put and the scroll brings the clients in one by one. */
+@media(min-width:901px) and (min-height:43rem){
+  .go .work{height:470vh;padding-block:0}
+  .go .work .pin{position:sticky;top:0;height:100svh;margin-inline:calc(-1*var(--pad));padding:7rem var(--pad) 2.4rem;background:inherit;display:grid;gap:var(--gap);grid-template-columns:var(--cols);grid-template-rows:minmax(0,1fr) var(--my) auto}
+  .go .work h2{top:7rem;left:var(--pad)}
+  .go .lock{grid-area:1/1/4/4;grid-template:subgrid/subgrid;margin:0}
+  .go .pick{grid-area:3/3/4/4;align-self:end;display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem;z-index:1}
+}
+.pick button{display:grid;place-items:center;width:100%;height:5.8rem;padding:.6rem;border-radius:12px;background:#f4f4f4;opacity:.5;transition:opacity .15s}
+.pick button:hover,.pick [aria-current]{opacity:1}
+.pick [aria-current]{box-shadow:0 0 0 3px var(--k),0 0 0 6px var(--g)}
+.pick button:focus-visible{opacity:1;outline-offset:8px}
+.pick img{max-width:100%;max-height:3.7rem;object-fit:contain;mix-blend-mode:darken}
+
+/* The other clients */
+.rest{background:var(--k)}
+.rest h2{font-size:clamp(1.6rem,1.1rem + 1.3vw,2.25rem);margin-bottom:1.6rem}
+
+/* Four lanes become one */
+.duo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.5rem 4rem;align-items:end}.low{align-items:center}
+.merge{position:relative;height:27rem;margin:3rem calc(-1*var(--pad))}
+.merge svg{position:absolute;inset:0;width:100%;height:100%}
+.merge path{fill:none}.merge .r{stroke:#262628;stroke-width:74}.merge .g{stroke:var(--g);stroke-width:12;stroke-linecap:round}
+.merge ul{position:absolute;inset:0;pointer-events:none}
+.merge li{position:absolute;left:var(--pad);translate:0 -50%;font:700 clamp(1rem,.7rem + .8vw,1.45rem)/1 Arimo,Helvetica,sans-serif;background:#262628;padding:.4rem 1.1rem .4rem .9rem;margin-left:-.9rem}
+.merge li:nth-child(1){top:12.5%}.merge li:nth-child(2){top:37.5%}.merge li:nth-child(3){top:62.5%}.merge li:nth-child(4){top:87.5%}
+.merge .sg{position:absolute;right:var(--pad);top:50%;translate:0 -50%;padding:1.5rem 2rem;font:400 clamp(1.6rem,1rem + 1.7vw,2.6rem)/1.05 Arimo,Helvetica,sans-serif;letter-spacing:-.035em;white-space:nowrap}
+
+/* The drive */
+.drive{padding:0}
+.drive .pin{position:relative;z-index:1;padding:8rem var(--pad) 3rem}
+.drive .sgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1.1rem;margin-top:2.5rem}
+.drive .sg{padding:2rem 2.1rem 2.1rem;display:grid;grid-template-columns:auto 1fr;gap:.9rem 1.2rem;align-items:center;align-content:start}
+.drive .sg .num{background:var(--k);color:var(--w)}
+.drive .sg h3{font-weight:400;font-size:clamp(1.9rem,1.2rem + 1.7vw,2.8rem);letter-spacing:-.035em}
+.drive .sg p{grid-column:1/-1;font-size:1.25rem;line-height:1.4;color:#3b3b3f}
+.go .drive{height:380vh}.go .drive .pin{position:sticky;top:0;height:100svh;overflow:hidden}.go .drive h2{max-width:6em}
+.go .drive .stops{display:grid;gap:0}
+.drive::before,.drive::after,.end::before,.ride::after{content:"";position:absolute;inset:0 0 auto;height:14rem;background:linear-gradient(var(--k) 12%,transparent);pointer-events:none;z-index:2}
+.drive::after,.ride::after{inset:auto 0 0;height:9rem;background:linear-gradient(transparent,var(--k))}html:not(.go) .drive::before,html:not(.go) .drive::after,html:not(.go) .end::before,html:not(.go) .ride::after{display:none}
+
+/* Company story as a route */
+.story h2{max-width:13em}
+.trip{position:relative;height:74rem;margin-top:1rem}
+.trip svg{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent)}
+.trip path{fill:none}.trip .r{stroke:#232325;stroke-width:64}.trip .m{stroke:#7b7b84;stroke-width:2;stroke-dasharray:16 18}.trip .g{stroke:var(--g);stroke-width:9}
+.trip li{position:absolute;width:min(31rem,40%)}
+.trip li h3{font-weight:400;font-size:clamp(1.8rem,1.2rem + 1.8vw,2.8rem);letter-spacing:-.035em;line-height:1.08;margin-bottom:.8rem}
+.trip li p{font-size:1.1875rem;color:#c4c4c8}
+.trip li:nth-child(1){left:0;top:5%}.trip li:nth-child(2){right:0;top:28%}.trip li:nth-child(3){left:0;top:54%}.trip li:nth-child(4){right:0;top:76%}
+
+
+/* What we stand for: three steps */
+.stand{background:var(--k);display:grid}
+.stand>*{grid-area:1/1}.stand h2{max-width:5em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;align-items:end}
+.steps li{background:var(--card);border-radius:var(--r);padding:1.8rem;min-height:19rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.2rem;position:relative}
+.steps li:nth-child(1){margin-top:15rem}.steps li:nth-child(2){margin-bottom:7.5rem;background:var(--tile)}.steps li:nth-child(3){margin-bottom:15rem;background:var(--glow)}
+.steps li>div{display:flex;justify-content:space-between;gap:1rem}.steps .i{width:2.6rem;height:2.6rem;flex:none}
+.steps p{font-size:1.1875rem;color:#cfcfd2}
+@media(max-width:380px){.steps li{padding:1.3rem}}
+.go .steps li:nth-child(2){--h:7.5rem}.go .steps li:nth-child(3){--h:15rem}
+.go .steps li+li{transform:translateY(var(--h));transition:transform .9s var(--out)}.go .steps.in li+li{transform:none}
+
+/* Team: the credits */
+.cred{max-width:76rem;margin:auto}
+.cred li{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:baseline;padding:.62rem 0}
+.cred b{font:400 clamp(1.7rem,1.05rem + 1.65vw,2.6rem)/1.15 Arimo,Helvetica,sans-serif;letter-spacing:-.035em}.cred p{order:-1;text-align:right;justify-self:end;max-width:21em;font-size:1.0625rem;line-height:1.35}
+@supports((animation-timeline:view()) and (animation-range:0% 100%)){
+  .go .cred b{animation:lit linear both;animation-timeline:view();animation-range:cover 30% cover 72%}
+  @keyframes lit{0%,100%{color:#8a8a90}50%{color:#f5f5f5}}
+}
+
+/* Arrival: the last sign stands on the verge, the road runs past it */
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem clamp(2.5rem,6vw,7rem);align-items:end;padding-bottom:0;padding-top:clamp(7rem,10vw,10rem);overflow:clip}
+.go .end{min-height:108vh}
+.end>*{position:relative;z-index:3}
+.end h2{font-size:clamp(2.6rem,1.2rem + 4vw,5rem);margin-bottom:1rem}.end .big{color:#dcdcde}
+.end .lft{align-self:start}
+.who{display:grid;gap:1rem;margin-top:2.4rem;max-width:29rem}
+.who>div{display:grid;grid-template-columns:7rem 1fr;gap:1.3rem;align-items:center;background:var(--card);border-radius:var(--r);overflow:hidden}
+.who img{width:100%;height:100%;object-fit:cover;aspect-ratio:.95}.who p{padding:.8rem 1rem .8rem 0;line-height:1.45}.who b{display:block;color:var(--w);font-size:1.15rem}.who a{display:inline-block;color:var(--w);padding:.35rem 0;white-space:nowrap}
+.last{--fh:clamp(4.5rem,14vh,8.5rem);padding-bottom:3.4rem}
+.last .sg{padding:clamp(1.7rem,3vw,2.7rem);transition:background-color .5s,box-shadow .5s}
+.last .sg.sent{background:var(--g);box-shadow:inset 0 0 0 4px var(--g),inset 0 0 0 6px var(--k)}
+/* Fields: one line underneath, nothing else. It thickens while the field is in use. */
+.last .sg{--s:var(--w);--line:#6b6b75;--thick:0px;gap:1.6rem}.last .sg.sent{--s:var(--g);--line:#111}
+.sg .fd{gap:.1rem}.sg .fd label{font-size:.9375rem;color:#4a4a4f}.sg.sent .fd label{color:#111}
+.sg .fd input,.sg .fd select{appearance:none;min-height:3rem;padding:.4rem 0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:transparent;color:#111;caret-color:#111;color-scheme:light;font-size:1.3125rem;line-height:1.4;box-shadow:inset 0 calc(var(--thick)*-1) var(--line)}
+.sg .fd select{padding-right:2rem;text-overflow:ellipsis;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right center/1.4rem no-repeat}
+.sg .fd :is(input,select):hover{--line:#111;border-color:var(--line)}
+/* The clear outline only appears in high-contrast mode, where shadows are removed. */
+.sg .fd :is(input,select):focus-visible{--line:#111;--thick:2px;border-color:var(--line);border-radius:0;outline:2px solid transparent}
+.sg .fd :user-invalid,.sg .fd :user-invalid:is(:hover,:focus-visible){--line:#a11608;border-color:var(--line)}
+/* Browsers paint a coloured box over autofilled fields. This covers it with the colour of the sign. */
+.sg .fd input:autofill{-webkit-text-fill-color:#111;box-shadow:inset 0 calc(var(--thick)*-1) var(--line),inset 0 0 0 9rem var(--s)}
+.sg .er{color:#a11608;margin-top:.45rem}
+.sg .note{color:var(--k)}.sg .btn{background:var(--k);color:var(--w)}.sg .btn:hover{background:#3b3b3f}.sg :focus-visible{outline-color:#111}
+
+@media(max-width:900px){
+  .sg{border-radius:12px;box-shadow:inset 0 0 0 3px var(--w),inset 0 0 0 5px var(--k)}
+  .head{grid-template-columns:1fr;padding-top:5.1rem;gap:.9rem}.head h1{font-size:clamp(2.3rem,min(10.9vw,7svh),4.2rem)}
+  .ask{padding-top:.9rem}.ask h2{font-size:1.25rem;margin-bottom:.55rem}.ask ul{grid-template-columns:1fr 1fr;gap:1rem .5rem;padding-top:1.7rem}.ask ul::before{height:1.05rem;background-size:100% 3px,100% 3px,29px 100%}.ask li::before,.ask li::after{width:4px;top:-.75rem;height:.85rem}.ask li:nth-child(n+3)::before,.ask li:nth-child(n+3)::after{top:-1.05rem;height:1.15rem}
+  .ask button{min-height:3.5rem;padding:.4rem .8rem;gap:.6rem;font-size:clamp(1rem,4.3vw,1.4rem);line-height:1.08}.ask .arw{width:1.35rem;height:1.35rem}
+  .go .head .big{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .go .head .btn{position:absolute;left:var(--pad);right:var(--pad);bottom:1.4rem;margin:0;z-index:2}
+  .go .ride .pin::before,.go .drive .pin::before{content:"";position:absolute;inset:auto 0 0;height:8.5rem;background:linear-gradient(transparent,var(--k) 38%);pointer-events:none}
+  .stop{grid-template-columns:1fr;padding-block:2.5rem}.stop img{grid-area:auto}
+  .go .stop{left:var(--pad);right:var(--pad);width:auto;top:var(--st,21rem);bottom:4.6rem;justify-content:flex-start;gap:.7rem}.go .stop h2{font-size:clamp(1.8rem,8.4vw,2.8rem)}.go .stop>p{font-size:1.0625rem;line-height:1.5}
+  .go .stops{gap:1.2rem;bottom:1.1rem}.three .stops span{display:none}
+  .mid{font-size:.875rem;line-height:1.25;padding:.6rem 1rem}.work .pin{--mx:50%;--my:8.2rem;--gap:.8rem;--cols:var(--mx) 1fr}.work h2{position:static;max-width:none;margin-bottom:1.6rem}
+  .lock{grid-template-rows:clamp(9rem,46vw,20rem) var(--my) auto}.lock+.lock{margin-top:2.6rem}
+  .L1{grid-area:1/1/3/3}.mid{grid-area:2/1/3/2}
+  .L2{grid-area:3/1/4/3;clip-path:none!important;border-radius:18px}.L2 .say{width:auto;min-height:0}.L2 ul{gap:.8rem}.L2 li{font-size:.875rem}.L2 .fig{font-size:1.75rem}
+  .win{width:86%;right:7%;top:5.5%;translate:none}.win.ph{height:84%;right:4%;top:8%}
+  .duo{grid-template-columns:1fr}.merge{height:35rem;margin-block:2.2rem}.merge li:nth-child(n){top:0}.merge li:nth-child(1){left:14%}.merge li:nth-child(2){left:38%}.merge li:nth-child(3){left:62%}.merge li:nth-child(4){left:86%}.merge li{translate:-50% 0;height:3rem;display:grid;place-items:center;text-align:center;padding:0;margin:0;background:none;font-size:clamp(.8125rem,3.7vw,.9375rem);line-height:1.15;width:22%}.merge .sg{right:50%;translate:50% 0;top:auto;bottom:0}.merge .r{stroke-width:58}
+  .drive .pin{padding-top:5.4rem}.drive .sgs{grid-template-columns:1fr}.go .drive h2{max-width:none}
+  .go .drive .stops{display:flex;gap:.2rem;left:calc(var(--pad) - .9rem)}.drive .stops button{font-size:0;gap:0;width:2.75rem;height:2.75rem;justify-content:center}.drive .stops button::before{width:1rem;height:1rem}
+  .trip{height:66rem}.trip li,.trip li:nth-child(n){left:5.2rem;right:0;width:auto}.trip .r{stroke-width:44}.trip li p{font-size:1.0625rem}
+  .stand>*{grid-area:auto}.stand h2{max-width:none;margin-bottom:1.8rem}
+  .steps{grid-template-columns:1fr}.steps li{margin:0!important;min-height:13rem}.go .steps li+li{transform:none}
+  .steps li:nth-child(2){margin-left:1.4rem!important}.steps li:nth-child(3){margin-left:2.8rem!important}
+  .cred li{grid-template-columns:1fr;gap:.1rem;padding:.6rem 0}.cred p{order:0;text-align:left;justify-self:start}
+  .end{grid-template-columns:1fr;gap:2.2rem}.who{margin-top:1.8rem}
+}
+/* On a short phone the words need the room: the road is driven by scrolling. */
+@media(max-width:900px) and (max-height:700px){.go .three .stops{display:none}}
+/* Notes, captions and roles: small and italic. Main text stays upright. */
+.mid{font-style:italic}
+.note,.L2 li,.stops>span,.cred p,.who p{font-size:.9375rem;font-style:italic;line-height:1.4}
+.L2 .fig,.mid .fig,.who b,.who a{font-style:normal}
+
+/* Footer */
+footer{display:block;padding:clamp(3rem,5vw,4.5rem) var(--pad) 1.4rem}
+.ft{display:grid;grid-template-columns:2fr 1fr auto;gap:2.5rem clamp(2rem,4vw,4rem)}
+footer h2{font:600 1rem/1.4 Inter,"Inter stand-in",sans-serif;letter-spacing:0;margin-bottom:.6rem}
+footer p{font-size:1rem;max-width:18rem}.ft .logo+p{margin-top:.5rem}
+.ft li a{text-decoration:none;color:#d6d6d8;padding:.45rem 0;overflow-wrap:anywhere}footer a:hover{color:var(--w);text-decoration:underline}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:clamp(2.5rem,4vw,3.5rem);padding-top:1rem;border-top:1px solid #323232}
+@media(max-width:900px){.ft{grid-template-columns:1fr 1fr}.ft>:first-child{grid-column:1/-1}}
+@media(max-width:560px){.ft{grid-template-columns:1fr;gap:2rem}}

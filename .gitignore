@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+.next/
+.env*
+# Local tool cache and working notes
+.impeccable/
+handoff.md
+PRODUCT.md
+docs
