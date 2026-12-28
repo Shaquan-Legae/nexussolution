@@ -1,4 +1,4 @@
-import { email, nav, steps } from './content';
+import { email, nav, steps } from '../content';
 import Motion from './motion';
 
 const Logo = () => <a className="logo" href="/"><svg viewBox="0 0 182 182" aria-hidden="true"><path d="M64 0H182V117H123V59H64Z" /><path d="M0 64H59V123H118V181H0Z" /></svg><span>Nexus<span className="sol">Solution</span></span></a>;

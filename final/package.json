@@ -1,14 +1,25 @@
 {
   "name": "nexus-solution-site",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "npx wrangler@4 dev -c .output/server/wrangler.json"
   },
   "dependencies": {
-    "next": "^16.5.3",
+    "@tanstack/react-router": "^1.170.42",
+    "@tanstack/react-start": "^1.168.61",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@lovable.dev/vite-tanstack-config": "^2.31.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^5.2.0",
+    "nitro": "^3.0.260603-beta",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.1.7",
+    "vite-tsconfig-paths": "^6.1.1"
   }
 }

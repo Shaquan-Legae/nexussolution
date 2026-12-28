@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nexussolution.cloud/sitemap.xml

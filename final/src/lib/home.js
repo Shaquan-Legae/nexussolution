@@ -1,7 +1,9 @@
 import NX from './scroll';
 
 // A function that motion.js calls: a file that only runs, and exports nothing, is dropped by builds that remove unused code, such as Lovable's.
+let started = false;
 export default function start() {
+if (started) return; started = true;   // React runs effects twice during development
 const { calm, clamp, mix, soft, part, $, $$, pin, pass, pinAt } = NX;
 const root = document.documentElement, wide = matchMedia('(min-width:901px)'), out = t => 1 - (1 - t) ** 4;
 

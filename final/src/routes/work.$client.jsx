@@ -1,17 +1,17 @@
-import { clients, services } from '../../content';
-import { Page, Result, Shot, Talk } from '../../parts';
+import { createFileRoute, notFound } from '@tanstack/react-router';
+import { head, clients, services } from '../content';
+import { Page, Result, Shot, Talk } from '../components/parts';
 
-export const dynamicParams = false;
-export const generateStaticParams = () => clients.map(c => ({ client: c.slug }));
-const find = async params => { const { client } = await params; return clients.find(c => c.slug === client); };
+const find = slug => clients.find(c => c.slug === slug);
 
-export async function generateMetadata({ params }) {
-  const c = await find(params);
-  return { title: c.name, description: `${c.name}: ${c.text}`, alternates: { canonical: `/work/${c.slug}` } };
-}
+export const Route = createFileRoute('/work/$client')({
+  loader: ({ params }) => { if (!find(params.client)) throw notFound(); },
+  head: ({ params }) => { const c = find(params.client); return c ? head(`${c.name} | Nexus Solution`, `${c.name}: ${c.text}`, `/work/${c.slug}`) : {}; },
+  component: Client,
+});
 
-export default async function Client({ params }) {
-  const c = await find(params), next = clients[(clients.indexOf(c) + 1) % clients.length];
+function Client() {
+  const c = find(Route.useParams().client), next = clients[(clients.indexOf(c) + 1) % clients.length];
   return <Page menu="/work">
     <section className="hero case"><div><a className="kick" href="/work">All work</a><h1>{c.name}</h1><p className="big">{c.text}</p></div><div className="plate"><img src={`/assets/${c.logo}`} alt="" /></div></section>
     <section className="show"><div className="panel" style={{ '--c': c.colour }}><Shot client={c} eager /></div></section>

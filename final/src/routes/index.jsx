@@ -1,6 +1,12 @@
-import Motion from './motion';
-import { clients, services, steps, team } from './content';
-import { Contact, Footer, Header, MoreClients, Result, Shot, Values } from './parts';
+import { createFileRoute } from '@tanstack/react-router';
+import Motion from '../components/motion';
+import { Contact, Footer, Header, MoreClients, Result, Shot, Values } from '../components/parts';
+import { clients, head, services, steps, team } from '../content';
+
+export const Route = createFileRoute('/')({
+  head: () => head('Nexus Solution: AI and software company in Mbombela', 'Nexus Solution is an AI and software company. We build custom software, AI automation and our own SaaS products.', ''),
+  component: Home,
+});
 
 // A phone on its side is too short for the road, so it gets the plain page. The animated layout is set before the first paint, so nothing flashes. If the scripts fail, the plain page comes back.
 const first = `{const d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches){d.classList.add('go');addEventListener('load',()=>setTimeout(()=>d.classList.contains('up')||d.classList.remove('go'),5000))}}`;
@@ -10,9 +16,7 @@ const company = {
   address: { '@type': 'PostalAddress', addressLocality: 'Mbombela', addressRegion: 'Mpumalanga', addressCountry: 'ZA' },
 };
 
-export const metadata = { alternates: { canonical: '/' } };
-
-export default function Home() {
+function Home() {
   return <>
 <script dangerouslySetInnerHTML={{ __html: first }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(company) }} />
 <canvas id="road" aria-hidden="true"></canvas>

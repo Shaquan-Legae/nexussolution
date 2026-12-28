@@ -107,3 +107,10 @@ export const team = [
   ['Olerato Phafane', 'Full-Stack Developer'],
   ['Lesedi Ndaba', 'SEO specialist and client manager'],
 ];
+
+// Title, description and address of a page, for browsers and search engines
+export const site = 'https://nexussolution.cloud';
+export const head = (title, description, path) => ({
+  meta: [{ title }, { name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }, { property: 'og:url', content: site + path }],
+  links: [{ rel: 'canonical', href: site + path }],
+});

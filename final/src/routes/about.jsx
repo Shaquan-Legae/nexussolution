@@ -1,9 +1,13 @@
-import { team } from '../content';
-import { Directors, Page, Talk, Values } from '../parts';
+import { createFileRoute } from '@tanstack/react-router';
+import { head, team } from '../content';
+import { Directors, Page, Talk, Values } from '../components/parts';
 
-export const metadata = { title: 'About', description: 'Nexus Solution started as a marketing agency in Mbombela and became an AI and software company. Meet the team behind the systems.', alternates: { canonical: '/about' } };
+export const Route = createFileRoute('/about')({
+  head: () => head('About | Nexus Solution', 'Nexus Solution started as a marketing agency in Mbombela and became an AI and software company. Meet the team behind the systems.', '/about'),
+  component: About,
+});
 
-export default function About() {
+function About() {
   return <Page menu="/about" className="about">
     <section className="hero solo"><div><h1>From marketing agency to AI and software company</h1></div></section>
     <section className="list"><h2>Our story</h2><div className="prose">

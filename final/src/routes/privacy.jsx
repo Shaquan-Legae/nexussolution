@@ -1,10 +1,14 @@
-import { email } from '../content';
-import { Page } from '../parts';
+import { createFileRoute } from '@tanstack/react-router';
+import { head, email } from '../content';
+import { Page } from '../components/parts';
 
-export const metadata = { title: 'Privacy notice', description: 'What Nexus Solution does with the details you send us.', alternates: { canonical: '/privacy' } };
+export const Route = createFileRoute('/privacy')({
+  head: () => head('Privacy notice | Nexus Solution', 'What Nexus Solution does with the details you send us.', '/privacy'),
+  component: Privacy,
+});
 
 // Draft: a director must confirm the Information Officer and how long enquiries are kept before launch.
-export default function Privacy() {
+function Privacy() {
   return <Page>
     <section className="hero solo"><div><h1>Privacy notice</h1><p className="big">How we handle your personal information under the Protection of Personal Information Act (POPIA).</p></div></section>
     <section><div className="prose">
