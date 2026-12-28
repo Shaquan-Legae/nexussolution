@@ -66,11 +66,6 @@ export default (() => {
     nav.after(open); document.body.append(menu); root.classList.add('has-menu');
     open.onclick = () => menu.showModal();
     menu.onclick = e => e.target.closest('a') && menu.close();
-
-    const links = $$('a', nav), spots = links.map(a => $(a.hash)).filter(Boolean);
-    const mark = id => links.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id); else if (links.some(a => a.ariaCurrent && a.hash === '#' + e.target.id)) mark(''); }), { rootMargin: '-45% 0px -54%' });
-    spots.forEach(s => { s.tabIndex = -1; seen.observe(s); });
   }
 
   /* Form: errors show after a field was used, in text and to screen readers. */

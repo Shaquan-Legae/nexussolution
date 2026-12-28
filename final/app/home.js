@@ -1,6 +1,6 @@
 import NX from './scroll';
 
-const { calm, clamp, mix, soft, part, $, $$, pin, pass, pinAt, once } = NX;
+const { calm, clamp, mix, soft, part, $, $$, pin, pass, pinAt } = NX;
 const root = document.documentElement, wide = matchMedia('(min-width:901px)'), out = t => 1 - (1 - t) ** 4;
 
 /* ---------------- The scene ----------------
@@ -23,7 +23,7 @@ const fit = () => {
   const w = innerWidth, h = vh(), big = wide.matches, tall = TOP - EYE;
   W.Z = big ? 58 : 100; W.A0 = W.A = (big ? 26 : 15) * RAD; W.A1 = (big ? 38 : 17.5) * RAD;
   const under = ask.offsetTop + ask.offsetHeight + (big ? 26 : 18), floor = big ? h * (h < 800 ? .84 : .79) : $('.btn', head).offsetTop - 70;
-  const k0 = Math.min(Math.max(60, floor - under) / tall, big ? 99 : w * .63 / BW);   // the side signs stand nearest, so they set the scale
+  const k0 = Math.min(Math.max(60, floor - under) / tall, big ? w / 92 : w * .63 / BW);   // the side signs stand nearest, so they set the scale
   W.z0 = Math.min(-4, W.Z * Math.cos(W.A) - 4.6 * Math.sin(W.A) - F * h / k0); W.H0 = 1 - Math.min(floor, under + tall * k0 + 8) / h;
   const px = big ? Math.min(w * .56, (h - 215) / (tall + 1.6) * BW) : w - 2 * parseFloat(getComputedStyle(head).paddingLeft), k1 = px / BW, y1 = big ? 98 + (h - 215 - (tall + 1.6) * k1) * .5 : 78;
   W.r = W.Z - F * h / k1; W.H1 = 1 - (y1 + tall * k1) / h; W.V1 = big ? (w / 2 - parseFloat(getComputedStyle(head).paddingLeft) - px / 2) / h : 0;
@@ -248,7 +248,7 @@ addEventListener('sent', () => { boost = performance.now(); $('.call').classList
 /* ---------------- Start: the page first, then the scene ---------------- */
 const load = src => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), { src, onload: ok, onerror: no })));
 const plain = e => { $('.three').prepend($('#services')); if (e) console.warn('No 3D here, showing the plain page.', e); root.classList.remove('go', 'on-road'); cv.remove(); };
-if (calm) plain(); else {
+if (!root.classList.contains('go')) plain(); else {
   fit(); addEventListener('resize', () => { fit(); wake(); }); document.fonts.ready.then(() => { fit(); wake(); });
   addEventListener('scroll', wake, { passive: true });
   const gone = [...$$('h1,.big,.btn', head), ask], topBtn = $('.top > .btn');
@@ -279,7 +279,6 @@ const steer = y => { tripP = y; const i = ys.findIndex(v => v > y); tp.style.str
 plot(); addEventListener('resize', plot);
 if (!calm) { pass(merge, flowTo); 
   pass(tripEl, p => { const r = tripEl.offsetHeight, v = innerHeight; steer((p * (r + v) - v * .4) / r); });
-  once($('.steps'), () => $('.steps').classList.add('in'), .3);
 }
 
 {

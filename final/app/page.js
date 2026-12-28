@@ -1,11 +1,22 @@
 import Motion from './motion';
+import { clients, services, steps, team } from './content';
+import { Contact, Footer, Header, MoreClients, Result, Shot, Values } from './parts';
+
+// A phone on its side is too short for the road, so it gets the plain page. The animated layout is set before the first paint, so nothing flashes. If the scripts fail, the plain page comes back.
+const first = `{const d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches){d.classList.add('go');addEventListener('load',()=>setTimeout(()=>d.classList.contains('up')||d.classList.remove('go'),5000))}}`;
+
+const company = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'Nexus Solution', url: 'https://nexussolution.cloud', email: 'support@nexussolution.cloud',
+  address: { '@type': 'PostalAddress', addressLocality: 'Mbombela', addressRegion: 'Mpumalanga', addressCountry: 'ZA' },
+};
+
+export const metadata = { alternates: { canonical: '/' } };
 
 export default function Home() {
   return <>
-<a className="skip" href="#main">Skip to content</a><canvas id="road" aria-hidden="true"></canvas>
-<header className="top"><a className="logo" href="#top"><svg viewBox="0 0 182 182" aria-hidden="true"><path d="M64 0H182V117H123V59H64Z" /><path d="M0 64H59V123H118V181H0Z" /></svg><span>Nexus<span className="sol">Solution</span></span></a>
-<nav aria-label="Main"><ul><li><a href="#services">Services</a></li><li><a href="#work">Work</a></li><li><a href="#contractors">Contractors</a></li><li><a href="#process">How we work</a></li><li><a href="#about">About</a></li></ul></nav>
-<a className="btn" href="#contact">Book a discovery call</a></header>
+<script dangerouslySetInnerHTML={{ __html: first }} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(company) }} />
+<canvas id="road" aria-hidden="true"></canvas>
+<Header />
 <main id="main">
 
 <section className="ride clear"><div className="pin"><div className="head"><h1>We build the systems businesses run on.</h1><div><p className="big">Nexus Solution is an AI and software company. We build custom software, AI automation and our own SaaS products.</p><a className="btn" href="#contact">Book a discovery call</a></div></div>
@@ -16,54 +27,33 @@ export default function Home() {
 <li><button type="button" className="sg" data-k="2" data-need="We need more customers"><svg className="arw" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 43V27a9 9 0 0 1 9-9h18M29 7l11 11-11 11" /></svg><span>We need more customers</span></button></li></ul></div></div>
 <div id="services"></div>
 <div className="three">
-<article className="stop" tabIndex={-1}><h2><span className="nm">Build</span>Software that runs your business</h2><p>Custom operations systems and client portals, internal tools, websites and web apps, and our own SaaS products.</p><img src="/assets/final-build.jpg" alt="A system made of blocks: jobs, clients, diary, stock and reports. The last block, invoices, drops into place" width="1600" height="800" loading="lazy" /></article>
-<article className="stop" tabIndex={-1}><h2><span className="nm">Automate</span>AI that takes work off your team</h2><p>AI agents for customer service and bookings, automated workflows, admin and document handling, CRM setup and integrations.</p><img src="/assets/final-automate.jpg" alt="At 21:14 the office is closed. A customer asks for Thursday and gets a booking for 10:00" width="1600" height="800" loading="lazy" /></article>
-<article className="stop" tabIndex={-1}><h2><span className="nm">Grow</span>Marketing and sales systems</h2><p>Sales funnels and lead generation, Google and Meta ads, SEO and AI-search optimisation, social media, content and creatives.</p><img src="/assets/final-grow.jpg" alt="A search for a plumber nearby, with your business as the first result" width="1600" height="800" loading="lazy" /></article>
+{services.map(s => <article className="stop" tabIndex={-1} key={s.slug}><h2><span className="nm">{s.name}</span>{s.title}</h2><p>{s.text}</p><a className="more" href={`/services/${s.slug}`}>More about {s.name}</a><img src={`/assets/${s.image}`} alt={s.alt} width="1600" height="800" loading="lazy" /></article>)}
 <div className="stops" role="group" aria-label="Go to a service"><span>Use one, or combine them.</span></div></div></section>
 
 <section className="work lit" id="work"><div className="pin"><h2>Systems at work</h2>
-<article className="lock" style={{ '--c': '#f5c519' }}><div className="L1"><div className="win"><img src="/assets/shot-luhambo.jpg" alt="The Luhambo Students admin portal: a dashboard with today's applications, a calendar and pending tasks" width="1469" height="707" loading="lazy" /></div></div><div className="mid" data-logo="logo-luhambo.jpg"><b className="fig">4,000+</b>Applications processed</div>
-<div className="L2"><div className="say"><h3>Luhambo Students</h3><p>Operations system, website and socials for Mpumalanga's biggest student accommodation.</p></div><ul><li><b className="fig">1,000+</b>Daily users on the system</li><li><b className="fig">20+</b>Months live and running</li></ul></div></article>
-<article className="lock" style={{ '--c': '#251b63' }}><div className="L1"><div className="win"><img src="/assets/shot-specialists.jpg" alt="The Specialists website: professional cleaning services with a quote request form" width="1469" height="556" loading="lazy" /></div></div><div className="mid" data-logo="logo-specialists.jpg"><b className="fig">37</b>Booked appointments in the first 3 months</div>
-<div className="L2"><div className="say"><h3>The Specialists</h3><p>Contractor Growth Engine for cleaning, pest control and hygiene.</p></div><ul><li><b className="fig">1,200</b>Website clicks in 3 months, up from 55</li><li><b className="fig">87</b>Form submissions</li></ul></div></article>
-<article className="lock" style={{ '--c': '#245230' }}><div className="L1"><div className="win ph"><img src="/assets/shot-cupboard.jpg" alt="The Cupboard Warehouse website on a phone: kitchen renovations in Nelspruit and Mbombela" width="398" height="676" loading="lazy" /></div></div><div className="mid" data-logo="logo-cupboardwarehouse.jpg"><b className="fig">+150%</b>Google Business Profile traffic</div>
-<div className="L2"><div className="say"><h3>Cupboard Warehouse</h3><p>Contractor Growth Engine for a kitchen and cabinet studio.</p></div><ul><li><b className="fig">97</b>Website clicks in month one</li><li><b className="fig">5</b>Booked appointments in the first 30 days</li></ul></div></article>
-<article className="lock" style={{ '--c': '#15506d' }}><div className="L1"><div className="win"><img src="/assets/shot-collfin.jpg" alt="The Collfin Group property website" width="1469" height="707" loading="lazy" /></div></div><div className="mid" data-logo="logo-collfin.jpg"><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>Property listing website</div>
-<div className="L2"><div className="say"><h3>Collfin Group</h3><p>Revamped their landing page into a full property listing website.</p></div><ul><li><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>SEO</li><li><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>Online reputation management</li></ul></div></article>
-<article className="lock" style={{ '--c': '#9a4823' }}><div className="L1"><div className="win"><img src="/assets/shot-jacana.jpg" alt="The Jacana River Lodge website: private safari lodge in Mpumalanga" width="1469" height="709" loading="lazy" /></div></div><div className="mid" data-logo="logo-jacana.jpg"><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>Digital growth and marketing</div>
-<div className="L2"><div className="say"><h3>Jacana River Lodge</h3><p>Digital growth and marketing for a five-star safari lodge.</p></div><ul><li><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>Hospitality website</li><li><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5" /></svg>Marketing</li></ul></div></article>
+{clients.map(c => <article className="lock" style={{ '--c': c.colour }} key={c.slug}><div className="L1"><Shot client={c} /></div><div className="mid" data-logo={c.logo}><Result of={c.results[0]} /></div>
+<div className="L2"><div className="say"><h3><a href={`/work/${c.slug}`}>{c.name}</a></h3><p>{c.text}</p></div><ul>{c.results.slice(1).map(r => <li key={r[1]}><Result of={r} /></li>)}</ul></div></article>)}
 <ul className="pick" aria-label="Clients"></ul></div></section>
 
-<section className="rest"><h2>More of our clients and partners</h2><ul className="also"><li><img src="/assets/logo-goldenpalms.jpg" alt="Golden Palms Beach Resort" width="428" height="178" loading="lazy" /></li><li><img src="/assets/logo-lethuhambo.jpg" alt="Lethuhambo Transport" width="386" height="228" loading="lazy" /></li><li><img src="/assets/logo-cupboardcentre.jpg" alt="Cupboard Centre" width="471" height="119" loading="lazy" /></li><li><img src="/assets/logo-powergenie.jpg" alt="The Power Genie" width="263" height="231" loading="lazy" /></li></ul></section>
+<MoreClients />
 
 <section className="cge" id="contractors"><div className="duo"><h2>The Contractor Growth Engine</h2><p className="big">Four parts in one system that turns enquiries into booked jobs. Built for premium contractors.</p></div>
 <div className="merge"><svg aria-hidden="true"></svg><ul><li>Paid ads</li><li>AI Smart Website</li><li>AI lead follow-up</li><li>Database reactivation</li></ul><div className="sg">Booked jobs</div></div>
-<div className="duo low"><ul className="pills"><li className="pill">Once-off setup fee</li><li className="pill">Then pay per lead</li><li className="pill">You own the system</li></ul><div><a className="btn alt" href="#contact">Ask about the Growth Engine</a></div></div></section>
+<div className="duo low"><ul className="pills"><li className="pill">Once-off setup fee</li><li className="pill">Then pay per lead</li><li className="pill">You own the system</li></ul><div><a className="btn alt" href="/contractor-growth-engine">See the Growth Engine</a></div></div></section>
 
 <section className="drive clear" id="process"><div className="pin"><h2>How a project runs</h2><ol className="sgs">
-<li className="sg"><span className="num">01</span><h3>Discovery</h3><p>We learn how your business works and where it's held back.</p></li><li className="sg"><span className="num">02</span><h3>Plan</h3><p>We design the system around your goals and processes.</p></li><li className="sg"><span className="num">03</span><h3>Build</h3><p>Our team builds, connects and tests everything.</p></li><li className="sg"><span className="num">04</span><h3>Launch</h3><p>We go live and train your team to use it.</p></li><li className="sg"><span className="num">05</span><h3>Support and improve</h3><p>Ongoing support, maintenance and new features as your business grows.</p></li></ol><div className="stops" role="group" aria-label="Go to a step"></div></div></section>
+{steps.map(([name, text], i) => <li className="sg" key={name}><span className="num">0{i + 1}</span><h3>{name}</h3><p>{text}</p></li>)}</ol><div className="stops" role="group" aria-label="Go to a step"></div></div></section>
 
 <section className="story" id="about"><h2>From marketing agency to AI and software company</h2><div className="trip"><svg aria-hidden="true"></svg><ol>
 <li><h3>We began as a marketing agency</h3><p>Nexus Solution was started a few years back by Nkosana Mpinga and MJ Mokoena.</p></li><li><h3>The problem was the systems</h3><p>What held most businesses back wasn't a lack of customers. It was manual admin, scattered information and processes that couldn't keep up.</p></li><li><h3>So we moved into building</h3><p>First automations and CRMs, then custom software and AI agents, and now our own SaaS products.</p></li><li><h3>Today we run the technology</h3><p>We design, build and run the technology businesses operate on. Our marketing roots live on as a separate service, for businesses that want more customers.</p></li></ol></div></section>
 
-<section className="stand"><h2>What we stand for</h2><ul className="steps">
-<li><div><h3>Speed</h3><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z" /></svg></div><p>We move fast and never leave clients waiting.</p></li>
-<li><div><h3>Going further</h3><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1ZM12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2ZM9 12H4s.6-3 2-4c1.600-1.100 5 0 5 0M12 15v5s3-.6 4-2c1.100-1.600 0-5 0-5" /></svg></div><p>We lead with value and deliver more than we promised.</p></li>
-<li><div><h3>Long-term partnerships</h3><svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1.400 1.400 0 0 0 3-3M14 14l2.500 2.500a1.400 1.400 0 0 0 3-3l-3.900-3.900a3 3 0 0 0-4.200 0l-.9.9a1.400 1.400 0 0 1-3-3l2.800-2.800a5.800 5.800 0 0 1 7-.9l.5.3a2 2 0 0 0 1.400.2L21 4M21 3l1 11h-2M3 3 2 14l6.500 6.500a1.400 1.400 0 0 0 3-3M3 4h8" /></svg></div><p>We don't build and disappear. We support, maintain and improve what we build.</p></li></ul></section>
+<Values />
 
-<section className="team"><div className="hd"><h2>The people behind the systems</h2></div><ul className="cred"><li><b>Nkosana Mpinga</b><p>Director, client acquisition and marketing</p></li><li><b>Moketsi Jayson (MJ) Mokoena</b><p>Director, operations and technical</p></li><li><b>Diako Msibi</b><p>Social media and ads manager</p></li><li><b>Kabelo Bopape</b><p>Creative and content manager</p></li><li><b>Wandile Mvula</b><p>Backend developer</p></li><li><b>Kamogelo Shaquan Legae</b><p>Full-Stack AI Engineer</p></li><li><b>Olerato Phafane</b><p>Full-Stack Developer</p></li><li><b>Lesedi Ndaba</b><p>SEO specialist and client manager</p></li></ul></section>
+<section className="team"><div className="hd"><h2>The people behind the systems</h2></div><ul className="cred">{team.map(([name, role]) => <li key={name}><b>{name}</b><p>{role}</p></li>)}</ul></section>
 
-<section className="end clear" id="contact"><div className="lft"><h2>Let's build together.</h2>
-<div className="who"><div><img src="/assets/nkosana.jpg" alt="Nkosana Mpinga" width="496" height="514" loading="lazy" /><p><b>Nkosana Mpinga</b>Director, clients and marketing<br /><a href="tel:+27722281905">+27 72 228 1905</a></p></div><div><img src="/assets/mj.jpg" alt="Moketsi Jayson (MJ) Mokoena" width="496" height="514" loading="lazy" /><p><b>MJ Mokoena</b>Director, operations and technical<br /><a href="tel:+27791114746">+27 79 111 4746</a></p></div></div></div>
-<div className="last"><form className="call sg"><div className="fd"><label htmlFor="f-need">Where are you stuck?</label><select id="f-need" name="need"><option>Too much manual admin</option><option>Information is scattered</option><option>Processes can't keep up</option><option>We need more customers</option><option>Something else</option></select></div>
-<div className="fd"><label htmlFor="f-name">Your name</label><input id="f-name" name="name" autoComplete="name" enterKeyHint="next" maxLength={100} required pattern=".*\S.*" data-error="e-name" /><p className="er" id="e-name">Please fill in your name.</p></div>
-<div className="fd"><label htmlFor="f-tel">Phone number</label><input id="f-tel" name="tel" type="tel" autoComplete="tel" enterKeyHint="send" required pattern="\s*\+?([\s\(\)\-]*[0-9]){9,15}\s*" data-error="e-tel" /><p className="er" id="e-tel">Please fill in a phone number we can call, like 072 228 1905.</p></div>
-<button className="btn">Book a discovery call</button><p className="note" role="status">We will phone you to set a time.</p></form><div className="feet" aria-hidden="true"><i></i><i></i></div></div></section>
+<Contact />
 </main>
-<footer><div className="ft"><div><a className="logo" href="#top"><svg viewBox="0 0 182 182" aria-hidden="true"><path d="M64 0H182V117H123V59H64Z" /><path d="M0 64H59V123H118V181H0Z" /></svg><span>Nexus<span className="sol">Solution</span></span></a><p>Mbombela, Mpumalanga<br />South Africa</p></div>
-<nav aria-label="Footer"><h2>Explore</h2><ul><li><a href="#services">Services</a></li><li><a href="#work">Work</a></li><li><a href="#contractors">Contractors</a></li><li><a href="#process">How we work</a></li><li><a href="#about">About</a></li></ul></nav>
-<div><h2>Email us</h2><ul><li><a href="mailto:support@nexussolution.cloud">support@nexussolution.cloud</a></li></ul></div></div>
-<div className="fb"><p>© 2026 Nexus Solution</p><a href="#top">Back to top</a></div></footer>
+<Footer />
 <Motion />
   </>;
 }
