@@ -277,13 +277,15 @@ section{background:var(--k)}footer{z-index:2}
 /* Genie: each name pours out of a narrow neck as it scrolls in, and is pulled back in at the top. */
 @media(prefers-reduced-motion:no-preference){@supports((animation-timeline:view()) and (animation-range:0% 100%)){
   .cred li,.crew li{view-timeline:--name}
-  .cred b,.crew b{width:fit-content;transform-origin:50% 50%;animation:genie linear both;animation-timeline:--name;animation-range:cover 0% cover 100%}
+  /* One neck for all names, so the list forms the funnel. Flat on purpose: Safari slants 3D text while it scrolls. */
+  .cred b,.crew b{width:fit-content;transform-origin:7rem 50%;animation:genie linear both;animation-timeline:--name;animation-range:cover 0% cover 100%}
   @keyframes genie{
-    0%,4%{transform:perspective(14rem) rotateX(-70deg) scaleX(.04) scaleY(3);opacity:0}
-    16%{transform:perspective(14rem) rotateX(-58deg) scaleX(.3) scaleY(2.4);opacity:1}
-    34%,80%{transform:perspective(14rem) rotateX(0deg) scaleX(1) scaleY(1);opacity:1}
-    91%{transform:perspective(14rem) rotateX(58deg) scaleX(.3) scaleY(2.4);opacity:1}
-    98%,100%{transform:perspective(14rem) rotateX(70deg) scaleX(.04) scaleY(3);opacity:0}
+    0%,3%{scale:.02 2.2;opacity:0}
+    10%{scale:.1 2;opacity:.7}
+    20%{scale:.42 1.5;opacity:1}
+    32%,82%{scale:1 1;opacity:1}
+    91%{scale:.3 1.6;opacity:1}
+    98%,100%{scale:.02 2.2;opacity:0}
   }
 }}
 
